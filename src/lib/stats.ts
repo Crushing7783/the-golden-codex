@@ -1,11 +1,5 @@
-import {
-  ARCS,
-  CHAPTERS,
-  CURRENT_CHAPTER,
-  STAT_KEYS,
-  type Character,
-  type Stats,
-} from "@/lib/codex-data";
+import { ARCS, RECORDED_CHAPTER, STAT_KEYS, type Character, type Stats } from "@/lib/codex-data";
+import { chaptersOf, isBefore, type ChapterCounts, type ChapterRef } from "@/lib/story";
 
 export type Rank = "S" | "A" | "B" | "C" | "D";
 
@@ -20,11 +14,16 @@ export const DEFAULT_RANK_BANDS: RankBand[] = [
   { rank: "D", min: 0 },
 ];
 
-export function statsAt(character: Character, chapter: number): Stats {
-  const row = character.history[chapter - 1];
-  if (!row) throw new Error(`No stats for ${character.name} at chapter ${chapter}`);
-  const [strength, defense, speed, maneuverability, energyLevel, energyControl] = row;
-  return { strength, defense, speed, maneuverability, energyLevel, energyControl };
+/** The stats at a chapter: its own row, or else the latest one written before it. */
+export function statsAt(character: Character, ref: ChapterRef): Stats {
+  for (let arc = ref.arc; arc >= 1; arc--) {
+    const rows = character.history[arc] ?? [];
+    const row = rows[(arc === ref.arc ? Math.min(ref.chapter, rows.length) : rows.length) - 1];
+    if (!row) continue;
+    const [strength, defense, speed, maneuverability, energyLevel, energyControl] = row;
+    return { strength, defense, speed, maneuverability, energyLevel, energyControl };
+  }
+  throw new Error(`No stats for ${character.name} at chapter ${ref.arc}.${ref.chapter}`);
 }
 
 export function totalOf(stats: Stats) {
@@ -47,33 +46,35 @@ export function bandProblem(bands: RankBand[]): string | null {
 export type StoryView = "arc" | "chapter";
 
 export type StoryPoint = {
-  id: number;
+  id: string;
   /** The chapter whose values this point shows. */
-  chapter: number;
+  ref: ChapterRef;
   label: string;
-  shortLabel: string;
   isSample: boolean;
 };
 
+export const arcName = (arc: number) => ARCS.find((a) => a.id === arc)?.name ?? `Arc ${arc}`;
+
+export const chapterLabel = (ref: ChapterRef) => `${arcName(ref.arc)} · Chapter ${ref.chapter}`;
+
+export const isSample = (ref: ChapterRef) => isBefore(ref, RECORDED_CHAPTER);
+
+/** True for a chapter that has no stats of its own yet, such as one just added. */
+export const isCarriedOver = (ref: ChapterRef) =>
+  ref.chapter > (ARCS.find((a) => a.id === ref.arc)?.chapters ?? 0);
+
 /** An arc shows the values at its last chapter. */
-export function pointsFor(view: StoryView): StoryPoint[] {
+export function pointsFor(view: StoryView, counts: ChapterCounts): StoryPoint[] {
   if (view === "chapter") {
-    return CHAPTERS.map(({ number }) => ({
-      id: number,
-      chapter: number,
-      label: `Chapter ${number}`,
-      shortLabel: `Ch ${number}`,
-      isSample: number < CURRENT_CHAPTER,
+    return chaptersOf(counts).map((ref) => ({
+      id: `${ref.arc}.${ref.chapter}`,
+      ref,
+      label: chapterLabel(ref),
+      isSample: isSample(ref),
     }));
   }
-  return ARCS.map((arc) => {
-    const last = Math.max(...CHAPTERS.filter((c) => c.arc === arc.id).map((c) => c.number));
-    return {
-      id: arc.id,
-      chapter: last,
-      label: arc.name,
-      shortLabel: arc.name,
-      isSample: last < CURRENT_CHAPTER,
-    };
+  return counts.map((count, index) => {
+    const ref = { arc: index + 1, chapter: count };
+    return { id: `${ref.arc}`, ref, label: arcName(ref.arc), isSample: isSample(ref) };
   });
 }

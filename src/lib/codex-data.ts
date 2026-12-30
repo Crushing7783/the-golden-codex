@@ -28,18 +28,17 @@ export const STAT_LABELS: Record<StatKey, string> = {
 
 export const STAT_MAX = 20;
 
+/**
+ * The arcs and how many chapters each has so far. This is the one place to raise a
+ * count or add an arc; every selector, table and chart follows it.
+ */
 export const ARCS = [
-  { id: 1, name: "The THK Order" },
-  { id: 2, name: "The Shadow Garden" },
+  { id: 1, name: "The THK Order", chapters: 13 },
+  { id: 2, name: "The Shadow Garden", chapters: 5 },
 ];
 
-/** Sample numbering: the author has not said which chapters each arc covers. */
-export const CHAPTERS = Array.from({ length: 9 }, (_, i) => ({
-  number: i + 1,
-  arc: i < 5 ? 1 : 2,
-}));
-
-export const CURRENT_CHAPTER = 9;
+/** The chapter whose stats the author supplied. Every earlier value is a sample. */
+export const RECORDED_CHAPTER = { arc: 2, chapter: 5 };
 
 /** Strength, Defense, Speed, Maneuverability, Energy Level, Energy Control */
 type StatRow = [number, number, number, number, number, number];
@@ -49,8 +48,8 @@ export type Character = {
   name: string;
   race: string;
   region: string;
-  /** One row per chapter; the last row is the current value. */
-  history: StatRow[];
+  /** Rows by arc number, one per chapter. A chapter with no row keeps the one before. */
+  history: Record<number, StatRow[]>;
 };
 
 const REGION = "Gardenia / Kaminari";
@@ -61,51 +60,90 @@ export const CHARACTERS: Character[] = [
     name: "Wukong",
     race: "Human",
     region: REGION,
-    history: [
-      [6, 4, 8, 6, 9, 3],
-      [7, 4, 9, 6, 9, 3],
-      [8, 5, 9, 7, 10, 4],
-      [8, 5, 10, 8, 11, 4],
-      [9, 6, 11, 8, 11, 5],
-      [10, 7, 11, 9, 12, 5],
-      [11, 7, 12, 9, 13, 6],
-      [11, 7, 12, 10, 13, 6],
-      [12, 6, 13, 10, 14, 7],
-    ],
+    history: {
+      1: [
+        [6, 4, 8, 6, 9, 3],
+        [6, 4, 8, 6, 9, 3],
+        [7, 4, 9, 6, 9, 3],
+        [7, 4, 9, 6, 9, 3],
+        [7, 4, 9, 6, 10, 3],
+        [8, 5, 9, 7, 10, 4],
+        [8, 5, 9, 7, 10, 4],
+        [8, 5, 10, 8, 11, 4],
+        [8, 5, 10, 8, 11, 4],
+        [9, 5, 10, 8, 11, 4],
+        [9, 6, 11, 8, 11, 5],
+        [9, 6, 11, 8, 11, 5],
+        [10, 7, 11, 9, 12, 5],
+      ],
+      2: [
+        [10, 7, 11, 9, 12, 5],
+        [11, 7, 12, 9, 13, 6],
+        [11, 7, 12, 10, 13, 6],
+        [11, 7, 12, 10, 13, 6],
+        [12, 6, 13, 10, 14, 7],
+      ],
+    },
   },
   {
     id: "mio",
     name: "Mio",
     race: "Jorōgumo",
     region: REGION,
-    history: [
-      [10, 7, 8, 6, 6, 5],
-      [11, 7, 8, 6, 6, 5],
-      [11, 8, 9, 6, 7, 6],
-      [12, 8, 9, 7, 7, 6],
-      [13, 8, 9, 7, 7, 7],
-      [13, 9, 10, 7, 8, 7],
-      [14, 9, 11, 8, 8, 7],
-      [14, 9, 11, 8, 9, 8],
-      [15, 9, 10, 8, 8, 8],
-    ],
+    history: {
+      1: [
+        [10, 7, 8, 6, 6, 5],
+        [10, 7, 8, 6, 6, 5],
+        [11, 7, 8, 6, 6, 5],
+        [11, 7, 8, 6, 6, 5],
+        [11, 8, 9, 6, 7, 6],
+        [11, 8, 9, 6, 7, 6],
+        [12, 8, 9, 7, 7, 6],
+        [12, 8, 9, 7, 7, 6],
+        [12, 8, 9, 7, 7, 6],
+        [13, 8, 9, 7, 7, 7],
+        [13, 8, 9, 7, 7, 7],
+        [13, 9, 10, 7, 8, 7],
+        [13, 9, 10, 7, 8, 7],
+      ],
+      2: [
+        [13, 9, 10, 7, 8, 7],
+        [14, 9, 11, 8, 8, 7],
+        [14, 9, 11, 8, 9, 8],
+        [14, 9, 11, 8, 9, 8],
+        [15, 9, 10, 8, 8, 8],
+      ],
+    },
   },
   {
     id: "kazama",
     name: "Kazama",
     race: "Fairy",
     region: REGION,
-    history: [
-      [3, 4, 5, 4, 12, 11],
-      [3, 5, 5, 4, 12, 12],
-      [3, 5, 6, 4, 13, 13],
-      [3, 5, 6, 5, 14, 13],
-      [4, 6, 6, 5, 14, 14],
-      [4, 6, 6, 5, 15, 15],
-      [4, 6, 7, 6, 16, 15],
-      [4, 7, 7, 6, 16, 16],
-      [4, 7, 7, 6, 17, 17],
-    ],
+    history: {
+      1: [
+        [3, 4, 5, 4, 12, 11],
+        [3, 4, 5, 4, 12, 11],
+        [3, 5, 5, 4, 12, 12],
+        [3, 5, 5, 4, 12, 12],
+        [3, 5, 6, 4, 13, 13],
+        [3, 5, 6, 4, 13, 13],
+        [3, 5, 6, 5, 14, 13],
+        [3, 5, 6, 5, 14, 13],
+        [4, 6, 6, 5, 14, 14],
+        [4, 6, 6, 5, 14, 14],
+        [4, 6, 6, 5, 14, 14],
+        [4, 6, 6, 5, 15, 15],
+        [4, 6, 6, 5, 15, 15],
+      ],
+      2: [
+        [4, 6, 6, 5, 15, 15],
+        [4, 6, 7, 6, 16, 15],
+        [4, 7, 7, 6, 16, 16],
+        [4, 7, 7, 6, 16, 16],
+        [4, 7, 7, 6, 17, 17],
+      ],
+    },
   },
 ];
 

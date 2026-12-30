@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Read chapter counts from the story-point context (starting values: `ARCS` in `src/lib/codex-data.ts`), never a fixed list, so chapters added in the app show everywhere. A chapter without its own stats inherits the previous one (`statsAt`).
