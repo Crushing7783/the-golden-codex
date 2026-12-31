@@ -23,7 +23,8 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ARCS, CHARACTERS, ELEMENTS, MOVES, SECTIONS } from "@/lib/codex-data";
 import { elementId, plain } from "@/lib/moves";
-import { chapterNumber, isSameChapter } from "@/lib/story";
+import { STARTING_OUTLINE, arcName } from "@/lib/stats";
+import { chapterNumber, idAt, isSameChapter } from "@/lib/story";
 
 export function TopBar() {
   return (
@@ -172,7 +173,7 @@ function ArchiveSearch() {
 }
 
 function StorySelector() {
-  const { arc, chapter, counts, latest, setArc, setChapter } = useStoryPoint();
+  const { arc, chapter, outline, latest, setArc, setChapter } = useStoryPoint();
 
   return (
     <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -193,9 +194,9 @@ function StorySelector() {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {Array.from({ length: counts[arc - 1] ?? 0 }, (_, i) => (
+          {(outline[arc - 1] ?? []).map((id, i) => (
             <SelectItem key={i + 1} value={String(i + 1)}>
-              Chapter {chapterNumber({ arc, chapter: i + 1 }, counts)}
+              Chapter {chapterNumber({ arc, chapter: i + 1 }, outline)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -209,10 +210,17 @@ function StorySelector() {
 }
 
 function AddChapter() {
-  const { counts, addChapter, removeAddedChapter } = useStoryPoint();
+  const { arc, chapter, outline, addChapter, removeChapter } = useStoryPoint();
   const [open, setOpen] = useState(false);
-  // The newest arc comes first, since that is where new chapters usually go.
-  const arcs = [...ARCS].reverse();
+  const number = chapterNumber({ arc, chapter }, outline);
+  const end = outline[arc - 1]?.length ?? 0;
+  const selected = idAt({ arc, chapter }, outline);
+  const removable = selected !== undefined && !STARTING_OUTLINE.flat().includes(selected);
+
+  const add = (after: number) => {
+    addChapter(arc, after);
+    setOpen(false);
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -224,40 +232,31 @@ function AddChapter() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 space-y-2">
         <h2 className="text-lg">Add a chapter</h2>
-        {arcs.map((a, index) => {
-          const count = counts[a.id - 1] ?? 0;
-          const last = chapterNumber({ arc: a.id, chapter: count }, counts);
-          return (
-            <div key={a.id} className="space-y-1">
-              <Button
-                variant={index === 0 ? "default" : "outline"}
-                className="h-auto w-full flex-col items-start gap-0 py-2"
-                onClick={() => {
-                  addChapter(a.id);
-                  setOpen(false);
-                }}
-              >
-                <span>Add Chapter {last + 1}</span>
-                <span className="text-xs opacity-75">
-                  {a.name}
-                  {index === 0 ? "" : " · later chapters move up one"}
-                </span>
-              </Button>
-              {count > a.chapters ? (
-                <Button
-                  variant="link"
-                  size="sm"
-                  className="h-auto px-0 text-muted-foreground"
-                  onClick={() => removeAddedChapter(a.id)}
-                >
-                  Remove Chapter {last} from {a.name}
-                </Button>
-              ) : null}
-            </div>
-          );
-        })}
+        <p className="text-sm text-muted-foreground">{arcName(arc)}</p>
+        <Button className="w-full" onClick={() => add(end)}>
+          Add to the end of this arc
+        </Button>
+        {chapter < end ? (
+          <Button variant="outline" className="w-full" onClick={() => add(chapter)}>
+            Insert after Chapter {number}
+          </Button>
+        ) : null}
+        {removable ? (
+          <Button
+            variant="link"
+            size="sm"
+            className="h-auto px-0 text-muted-foreground"
+            onClick={() => {
+              removeChapter(selected);
+              setOpen(false);
+            }}
+          >
+            Remove Chapter {number}
+          </Button>
+        ) : null}
         <p className="pt-1 text-xs text-muted-foreground">
-          A new chapter keeps the previous stats. For now it lasts until the page is reloaded.
+          A new chapter keeps the previous stats, and later chapters renumber. For now it lasts
+          until the page is reloaded.
         </p>
       </PopoverContent>
     </Popover>

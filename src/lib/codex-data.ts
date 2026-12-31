@@ -29,16 +29,19 @@ export const STAT_LABELS: Record<StatKey, string> = {
 export const STAT_MAX = 20;
 
 /**
- * The arcs and how many chapters each has so far. This is the one place to raise a
- * count or add an arc; every selector, table and chart follows it.
+ * The arcs and their chapters in reading order. Each chapter has a permanent id, so
+ * inserting one never moves stats onto a different chapter.
  */
+const chapterIds = (arc: number, count: number) =>
+  Array.from({ length: count }, (_, i) => `arc${arc}-ch${String(i + 1).padStart(2, "0")}`);
+
 export const ARCS = [
-  { id: 1, name: "The THK Order", chapters: 13 },
-  { id: 2, name: "The Shadow Garden", chapters: 5 },
+  { id: 1, name: "The THK Order", chapterIds: chapterIds(1, 13) },
+  { id: 2, name: "The Shadow Garden", chapterIds: chapterIds(2, 5) },
 ];
 
 /** The chapter whose stats the author supplied. Every earlier value is a sample. */
-export const RECORDED_CHAPTER = { arc: 2, chapter: 5 };
+export const RECORDED_CHAPTER_ID = "arc2-ch05";
 
 /** Strength, Defense, Speed, Maneuverability, Energy Level, Energy Control */
 type StatRow = [number, number, number, number, number, number];
@@ -48,19 +51,32 @@ export type Character = {
   name: string;
   race: string;
   region: string;
-  /** Rows by arc number, one per chapter. A chapter with no row keeps the one before. */
-  history: Record<number, StatRow[]>;
+  age?: number;
+  affinities: Element[];
+  /** Stats by chapter id. A chapter with no entry keeps the one before. */
+  history: Record<string, StatRow>;
 };
+
+/** Matches rows listed in order, by arc number, to the ids of the starting chapters. */
+function byChapter(rows: Record<number, StatRow[]>): Record<string, StatRow> {
+  return Object.fromEntries(
+    ARCS.flatMap((arc) =>
+      (rows[arc.id] ?? []).map((row, i) => [arc.chapterIds[i] as string, row] as const),
+    ),
+  );
+}
 
 const REGION = "Gardenia / Kaminari";
 
 export const CHARACTERS: Character[] = [
   {
     id: "wukong",
+    age: 28,
+    affinities: ["Shadow", "Electric"],
     name: "Wukong",
     race: "Human",
     region: REGION,
-    history: {
+    history: byChapter({
       1: [
         [6, 4, 8, 6, 9, 3],
         [6, 4, 8, 6, 9, 3],
@@ -83,14 +99,16 @@ export const CHARACTERS: Character[] = [
         [11, 7, 12, 10, 13, 6],
         [12, 6, 13, 10, 14, 7],
       ],
-    },
+    }),
   },
   {
     id: "mio",
+    age: 26,
+    affinities: ["Toxin"],
     name: "Mio",
     race: "Jorōgumo",
     region: REGION,
-    history: {
+    history: byChapter({
       1: [
         [10, 7, 8, 6, 6, 5],
         [10, 7, 8, 6, 6, 5],
@@ -113,14 +131,16 @@ export const CHARACTERS: Character[] = [
         [14, 9, 11, 8, 9, 8],
         [15, 9, 10, 8, 8, 8],
       ],
-    },
+    }),
   },
   {
     id: "kazama",
+    age: 24,
+    affinities: ["Flora", "Light"],
     name: "Kazama",
     race: "Fairy",
     region: REGION,
-    history: {
+    history: byChapter({
       1: [
         [3, 4, 5, 4, 12, 11],
         [3, 4, 5, 4, 12, 11],
@@ -143,7 +163,7 @@ export const CHARACTERS: Character[] = [
         [4, 7, 7, 6, 16, 16],
         [4, 7, 7, 6, 17, 17],
       ],
-    },
+    }),
   },
 ];
 
@@ -185,20 +205,73 @@ export const MOVES: Move[] = [
   { id: "iron-tail", name: "Iron Tail", element: "Metal", knownBy: ["wukong"] },
   { id: "afterimage", name: "Afterimage", element: "Aero", knownBy: ["wukong"] },
   { id: "jinghua", name: "Jìnghuà", element: "Light", knownBy: ["kazama"] },
+  { id: "wijnstok-bind", name: "Wijnstok Bind", element: "Flora", knownBy: ["kazama"] },
+  { id: "schutzen", name: "Schützen", element: "Light", knownBy: ["kazama"] },
+  { id: "sleep-powder", name: "Sleep Powder", element: "Flora", knownBy: ["kazama"] },
+  { id: "feral-swipe", name: "Feral Swipe", element: "Beast", knownBy: ["mio"] },
   { id: "cross-poison", name: "Cross Poison", element: "Toxin", knownBy: ["mio"] },
   { id: "hemotoxin", name: "Hemotoxin", element: "Toxin", knownBy: ["mio"] },
   { id: "spider-web", name: "Spider Web", element: "Toxin", knownBy: ["mio"] },
 ];
 
-export const WUKONG = {
-  age: 28,
-  affinities: ["Shadow", "Electric"] as Element[],
-  relationships: [
-    { id: "emma", name: "Emma", bond: "Subordinate" },
-    { id: "kazama", name: "Kazama", bond: "Subordinate" },
-    { id: "lu-bu", name: "Lu Bu", bond: "Rival" },
-  ],
+/** People named on a sheet who have no sheet of their own yet. */
+export const OTHER_PEOPLE: Record<string, string> = {
+  emma: "Emma",
+  "the-madame": "The Madame",
+  "lu-bu": "Lu Bu",
+  zhurong: "Zhurong",
+  shaoyu: "Shaoyu",
+  "diao-chan": "Diao Chan",
+  lolth: "Lolth",
 };
+
+/** Each bond is written once; both sheets read it. `aIs` is what a is to b. */
+export const RELATIONSHIPS = [
+  { a: "wukong", b: "emma", aIs: "Leader", bIs: "Subordinate", status: "Friend" },
+  { a: "wukong", b: "mio", aIs: "Leader", bIs: "Subordinate", status: "Friend" },
+  { a: "wukong", b: "kazama", aIs: "Leader", bIs: "Subordinate", status: "Friend" },
+  {
+    a: "wukong",
+    b: "the-madame",
+    aIs: "Friend / Partner",
+    bIs: "Friend / Partner",
+    status: "Strategic Alliance",
+  },
+  { a: "wukong", b: "lu-bu", aIs: "Rival", bIs: "Rival", status: "Adversarial" },
+  {
+    a: "wukong",
+    b: "zhurong",
+    aIs: "Secret Partner",
+    bIs: "Secret Partner",
+    status: "Reformist Allies",
+  },
+  { a: "wukong", b: "shaoyu", aIs: "Friend", bIs: "Friend", status: "Close Bond" },
+  {
+    a: "wukong",
+    b: "diao-chan",
+    aIs: "Political Opponent",
+    bIs: "Political Opponent",
+    status: "Tension",
+  },
+  { a: "kazama", b: "emma", aIs: "Co-worker", bIs: "Co-worker", status: "Friend" },
+  { a: "mio", b: "emma", aIs: "Co-worker", bIs: "Co-worker", status: "Friend" },
+  { a: "mio", b: "kazama", aIs: "Co-worker", bIs: "Co-worker", status: "Professional" },
+  { a: "mio", b: "lolth", aIs: "Child", bIs: "Mother", status: "Distant" },
+];
+
+export const personName = (id: string) => findCharacter(id)?.name ?? OTHER_PEOPLE[id] ?? id;
+
+export function relationshipsOf(id: string) {
+  return RELATIONSHIPS.filter((r) => r.a === id || r.b === id).map((r) => {
+    const other = r.a === id ? r.b : r.a;
+    return {
+      id: other,
+      name: personName(other),
+      bond: r.a === id ? r.bIs : r.aIs,
+      status: r.status,
+    };
+  });
+}
 
 export const SECTIONS = [
   { slug: "characters", title: "Characters", blurb: "Sheets, portraits and bonds" },

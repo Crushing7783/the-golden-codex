@@ -13,10 +13,19 @@ import {
 import { SampleTag } from "@/components/codex/bits";
 import { STAT_KEYS, STAT_LABELS, STAT_MAX, type Character } from "@/lib/codex-data";
 import { statsAt, type StoryPoint } from "@/lib/stats";
+import type { Outline } from "@/lib/story";
 
 /** One line per stat across every arc or chapter. */
-export function GrowthChart({ character, points }: { character: Character; points: StoryPoint[] }) {
-  const data = points.map((point) => ({ id: point.id, ...statsAt(character, point.ref) }));
+export function GrowthChart({
+  character,
+  points,
+  outline,
+}: {
+  character: Character;
+  points: StoryPoint[];
+  outline: Outline;
+}) {
+  const data = points.map((point) => ({ id: point.id, ...statsAt(character, point.ref, outline) }));
   const samples = points.filter((p) => p.isSample);
   const first = samples[0];
   const last = samples[samples.length - 1];

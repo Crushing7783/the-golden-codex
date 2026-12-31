@@ -1,52 +1,63 @@
 import { describe, expect, it } from "vitest";
 
-import { ARCS, CHARACTERS, RECORDED_CHAPTER } from "@/lib/codex-data";
-import { DEFAULT_RANK_BANDS, pointsFor, rankFor, statsAt, totalOf } from "@/lib/stats";
-import { withChapterAdded } from "@/lib/story";
+import { CHARACTERS, relationshipsOf } from "@/lib/codex-data";
+import {
+  DEFAULT_RANK_BANDS,
+  STARTING_OUTLINE,
+  pointsFor,
+  rankFor,
+  statsAt,
+  totalOf,
+} from "@/lib/stats";
+import { withChapterInserted } from "@/lib/story";
 
-const counts = ARCS.map((a) => a.chapters);
+const current = { arc: 2, chapter: 5 };
 
 describe("character stats", () => {
   it("totals the current stats out of 120", () => {
-    const totals = CHARACTERS.map((c) => totalOf(statsAt(c, RECORDED_CHAPTER)));
-
-    expect(totals).toEqual([62, 58, 58]);
+    expect(CHARACTERS.map((c) => totalOf(statsAt(c, current)))).toEqual([62, 58, 58]);
   });
 
-  it("ranks a total of 62 as B", () => {
-    expect(rankFor(62)).toBe("B");
+  it("uses the AET cut-offs", () => {
+    const totals = [89, 88, 75, 74, 60, 59, 45, 44, 20, 19];
+    expect(totals.map((t) => rankFor(t)).join("")).toBe("SAABBCCDDE");
   });
 
   it("follows the cut-offs when they are changed", () => {
     const stricter = DEFAULT_RANK_BANDS.map((b) => (b.rank === "B" ? { ...b, min: 70 } : b));
-
     expect(rankFor(62, stricter)).toBe("C");
   });
 
   it("marks every value before the current chapter as a sample", () => {
-    const real = pointsFor("chapter", counts).filter((p) => !p.isSample);
-
-    expect(real.map((p) => p.ref)).toEqual([{ arc: 2, chapter: 5 }]);
+    const real = pointsFor("chapter", STARTING_OUTLINE).filter((p) => !p.isSample);
+    expect(real.map((p) => p.ref)).toEqual([current]);
   });
 });
 
-describe("chapters", () => {
-  it("has 13 chapters in the first arc and 5 in the second", () => {
-    const chapters = pointsFor("chapter", counts);
+describe("inserting a chapter", () => {
+  const outline = withChapterInserted(STARTING_OUTLINE, 1, 3, "added-1");
 
-    expect(chapters.filter((p) => p.ref.arc === 1)).toHaveLength(13);
-    expect(chapters.filter((p) => p.ref.arc === 2)).toHaveLength(5);
-  });
-
-  it("adds a chapter to one arc and keeps the others as they were", () => {
-    expect(withChapterAdded(counts, 2)).toEqual([13, 6]);
-    expect(withChapterAdded(counts, 1)).toEqual([14, 5]);
-  });
-
-  it("gives a new chapter the stats from the one before it", () => {
+  it("keeps every existing chapter's stats with that chapter", () => {
     for (const c of CHARACTERS) {
-      expect(statsAt(c, { arc: 2, chapter: 6 })).toEqual(statsAt(c, { arc: 2, chapter: 5 }));
-      expect(statsAt(c, { arc: 1, chapter: 14 })).toEqual(statsAt(c, { arc: 1, chapter: 13 }));
+      expect(statsAt(c, { arc: 1, chapter: 7 }, outline)).toEqual(
+        statsAt(c, { arc: 1, chapter: 6 }),
+      );
+      expect(statsAt(c, current, outline)).toEqual(statsAt(c, current));
     }
+  });
+
+  it("carries the previous stats into the new chapter", () => {
+    for (const c of CHARACTERS) {
+      expect(statsAt(c, { arc: 1, chapter: 4 }, outline)).toEqual(
+        statsAt(c, { arc: 1, chapter: 3 }),
+      );
+    }
+  });
+});
+
+describe("relationships", () => {
+  it("show on both sheets with the matching label", () => {
+    expect(relationshipsOf("kazama").find((r) => r.id === "wukong")?.bond).toBe("Leader");
+    expect(relationshipsOf("wukong").find((r) => r.id === "kazama")?.bond).toBe("Subordinate");
   });
 });

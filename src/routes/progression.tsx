@@ -80,15 +80,15 @@ const COLUMNS: { key: SortKey; label: string }[] = [
 function ProgressionPage() {
   const params = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { arc, chapter, counts } = useStoryPoint();
+  const { arc, chapter, outline } = useStoryPoint();
   const { bands } = useRankBands();
 
   const set = (next: Partial<typeof params>) =>
     void navigate({ search: (prev) => ({ ...prev, ...next }), replace: true, resetScroll: false });
 
   const view: StoryView = params.view === "arc" ? "arc" : "chapter";
-  const points = pointsFor(view, counts);
-  const id = view === "arc" ? `${arc}` : `${arc}.${chapter}`;
+  const points = pointsFor(view, outline);
+  const id = view === "arc" ? `arc${arc}` : outline[arc - 1]?.[chapter - 1];
   const index = points.findIndex((p) => p.id === id);
   const point = points[index];
   const previous = points[index - 1];
@@ -99,8 +99,8 @@ function ProgressionPage() {
       (params.region === "all" || c.region === params.region) &&
       (params.who === "all" || c.id === params.who),
   ).map((character) => {
-    const stats = statsAt(character, point?.ref ?? { arc, chapter });
-    const before = previous ? statsAt(character, previous.ref) : null;
+    const stats = statsAt(character, point?.ref ?? { arc, chapter }, outline);
+    const before = previous ? statsAt(character, previous.ref, outline) : null;
     const total = totalOf(stats);
     return {
       character,
@@ -292,7 +292,7 @@ function ProgressionPage() {
                   : "Points are marked by chapter number."}
               </DialogDescription>
             </DialogHeader>
-            <GrowthChart character={opened} points={points} />
+            <GrowthChart character={opened} points={points} outline={outline} />
           </DialogContent>
         ) : null}
       </Dialog>

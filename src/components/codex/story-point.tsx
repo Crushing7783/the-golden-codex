@@ -1,48 +1,54 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
-import { ARCS } from "@/lib/codex-data";
-import { latestOf, withChapterAdded, type ChapterCounts, type ChapterRef } from "@/lib/story";
+import { STARTING_OUTLINE } from "@/lib/stats";
+import { idAt, latestOf, withChapterInserted, type ChapterRef, type Outline } from "@/lib/story";
 
-/** Where in the story the reader is looking, and how many chapters each arc has. */
+/** Where in the story the reader is looking, and the chapters in each arc. */
 type StoryPointValue = ChapterRef & {
-  counts: ChapterCounts;
+  outline: Outline;
   latest: ChapterRef;
   setArc: (arc: number) => void;
   setChapter: (chapter: number) => void;
-  addChapter: (arc: number) => void;
+  /** Inserts a chapter after a position in an arc and selects it. */
+  addChapter: (arc: number, after: number) => void;
   /** Only takes back a chapter added here, never one the arc started with. */
-  removeAddedChapter: (arc: number) => void;
+  removeChapter: (id: string) => void;
 };
 
 const StoryPointContext = createContext<StoryPointValue | null>(null);
 
-const STARTING_COUNTS = ARCS.map((arc) => arc.chapters);
-
 export function StoryPointProvider({ children }: { children: ReactNode }) {
-  // Added chapters live in memory only, so a reload restores the starting counts.
-  const [counts, setCounts] = useState<ChapterCounts>(STARTING_COUNTS);
-  const [point, setPoint] = useState<ChapterRef>(() => latestOf(STARTING_COUNTS));
+  // Added chapters live in memory only, so a reload restores the starting outline.
+  const [outline, setOutline] = useState<Outline>(STARTING_OUTLINE);
+  const [point, setPoint] = useState<ChapterRef>(() => latestOf(STARTING_OUTLINE));
+  const [added, setAdded] = useState(0);
 
   const value = useMemo<StoryPointValue>(
     () => ({
       ...point,
-      counts,
-      latest: latestOf(counts),
-      setArc: (arc) => setPoint({ arc, chapter: counts[arc - 1] ?? 1 }),
+      outline,
+      latest: latestOf(outline),
+      setArc: (arc) => setPoint({ arc, chapter: outline[arc - 1]?.length ?? 1 }),
       setChapter: (chapter) => setPoint({ arc: point.arc, chapter }),
-      addChapter: (arc) => {
-        const next = withChapterAdded(counts, arc);
-        setCounts(next);
-        setPoint({ arc, chapter: next[arc - 1] ?? 1 });
+      addChapter: (arc, after) => {
+        setOutline(withChapterInserted(outline, arc, after, `added-${added + 1}`));
+        setAdded(added + 1);
+        setPoint({ arc, chapter: after + 1 });
       },
-      removeAddedChapter: (arc) => {
-        const count = counts[arc - 1] ?? 0;
-        if (count <= (STARTING_COUNTS[arc - 1] ?? 0)) return;
-        setCounts(counts.map((c, i) => (i === arc - 1 ? count - 1 : c)));
-        if (point.arc === arc && point.chapter === count) setPoint({ arc, chapter: count - 1 });
+      removeChapter: (id) => {
+        if (STARTING_OUTLINE.flat().includes(id)) return;
+        const next = outline.map((ids) => ids.filter((other) => other !== id));
+        const selected = idAt(point, outline);
+        setOutline(next);
+        const ids = next[point.arc - 1] ?? [];
+        const at = ids.indexOf(selected ?? "");
+        setPoint({
+          arc: point.arc,
+          chapter: at >= 0 ? at + 1 : Math.min(point.chapter, ids.length),
+        });
       },
     }),
-    [counts, point],
+    [outline, point, added],
   );
 
   return <StoryPointContext.Provider value={value}>{children}</StoryPointContext.Provider>;

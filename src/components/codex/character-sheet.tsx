@@ -16,8 +16,8 @@ import {
   STAT_KEYS,
   STAT_LABELS,
   STAT_MAX,
-  WUKONG,
   findCharacter,
+  relationshipsOf,
   type Character,
   type Stats,
 } from "@/lib/codex-data";
@@ -25,13 +25,12 @@ import { movesKnownBy } from "@/lib/moves";
 import { chapterLabel, isCarriedOver, isSample, rankFor, statsAt, totalOf } from "@/lib/stats";
 
 export function CharacterSheet({ character }: { character: Character }) {
-  const { arc, chapter, counts } = useStoryPoint();
+  const { arc, chapter, outline } = useStoryPoint();
   const { bands } = useRankBands();
   const ref = { arc, chapter };
-  const stats = statsAt(character, ref);
+  const stats = statsAt(character, ref, outline);
   const total = totalOf(stats);
-  // Only Wukong's age, affinities and bonds have been given.
-  const profile = character.id === "wukong" ? WUKONG : null;
+  const relationships = relationshipsOf(character.id);
   const moves = movesKnownBy(character.id);
 
   return (
@@ -51,9 +50,9 @@ export function CharacterSheet({ character }: { character: Character }) {
         }
       >
         <p className="flex flex-wrap items-center gap-2">
-          Stats at {chapterLabel(ref, counts)}
-          {isSample(ref) ? <SampleTag /> : null}
-          {isCarriedOver(ref) ? <SampleTag>Carried over</SampleTag> : null}
+          Stats at {chapterLabel(ref, outline)}
+          {isSample(ref, outline) ? <SampleTag /> : null}
+          {isCarriedOver(ref, outline) ? <SampleTag>Carried over</SampleTag> : null}
         </p>
       </PageHeader>
 
@@ -79,12 +78,12 @@ export function CharacterSheet({ character }: { character: Character }) {
           </ul>
           <dl className="plate divide-y">
             <Fact label="Race">{character.race}</Fact>
-            <Fact label="Age">{profile?.age ?? <NotSet />}</Fact>
+            <Fact label="Age">{character.age ?? <NotSet />}</Fact>
             <Fact label="Location">{character.region}</Fact>
             <Fact label="Affinities">
-              {profile ? (
+              {character.affinities.length > 0 ? (
                 <span className="mt-1 flex flex-wrap gap-2">
-                  {profile.affinities.map((element) => (
+                  {character.affinities.map((element) => (
                     <ElementTag key={element} element={element} />
                   ))}
                 </span>
@@ -126,9 +125,9 @@ export function CharacterSheet({ character }: { character: Character }) {
 
           <section aria-label="Relationships">
             <SectionTitle>Relationships</SectionTitle>
-            {profile ? (
+            {relationships.length > 0 ? (
               <ul className="grid gap-3 sm:grid-cols-3">
-                {profile.relationships.map((person) => (
+                {relationships.map((person) => (
                   <li key={person.id} className="plate p-4">
                     <p className="eyebrow">{person.bond}</p>
                     <h3 className="mt-1 text-lg">
@@ -144,6 +143,7 @@ export function CharacterSheet({ character }: { character: Character }) {
                         person.name
                       )}
                     </h3>
+                    <p className="text-sm text-muted-foreground">{person.status}</p>
                   </li>
                 ))}
               </ul>

@@ -1,30 +1,32 @@
-import { ARCS, RECORDED_CHAPTER, STAT_KEYS, type Character, type Stats } from "@/lib/codex-data";
-import {
-  chapterNumber,
-  chaptersOf,
-  isBefore,
-  type ChapterCounts,
-  type ChapterRef,
-} from "@/lib/story";
+import { ARCS, RECORDED_CHAPTER_ID, STAT_KEYS, type Character, type Stats } from "@/lib/codex-data";
+import { chapterNumber, chaptersOf, idAt, type ChapterRef, type Outline } from "@/lib/story";
 
-export type Rank = "S" | "A" | "B" | "C" | "D";
+export const STARTING_OUTLINE: Outline = ARCS.map((arc) => arc.chapterIds);
+
+export type Rank = "S" | "A" | "B" | "C" | "D" | "E";
 
 export type RankBand = { rank: Rank; min: number };
 
-/** Stand-in cut-offs, highest first, on a total out of 120. The reader can change them. */
+/** Cut-offs from the AET system, highest first, on a total out of 120. */
 export const DEFAULT_RANK_BANDS: RankBand[] = [
-  { rank: "S", min: 100 },
-  { rank: "A", min: 80 },
-  { rank: "B", min: 55 },
-  { rank: "C", min: 35 },
-  { rank: "D", min: 0 },
+  { rank: "S", min: 89 },
+  { rank: "A", min: 75 },
+  { rank: "B", min: 60 },
+  { rank: "C", min: 45 },
+  { rank: "D", min: 20 },
+  { rank: "E", min: 0 },
 ];
 
-/** The stats at a chapter: its own row, or else the latest one written before it. */
-export function statsAt(character: Character, ref: ChapterRef): Stats {
-  for (let arc = ref.arc; arc >= 1; arc--) {
-    const rows = character.history[arc] ?? [];
-    const row = rows[(arc === ref.arc ? Math.min(ref.chapter, rows.length) : rows.length) - 1];
+/** The stats at a chapter: its own entry, or else the latest one written before it. */
+export function statsAt(
+  character: Character,
+  ref: ChapterRef,
+  outline: Outline = STARTING_OUTLINE,
+): Stats {
+  const id = idAt(ref, outline);
+  const order = outline.flat();
+  for (let i = id ? order.indexOf(id) : -1; i >= 0; i--) {
+    const row = character.history[order[i] as string];
     if (!row) continue;
     const [strength, defense, speed, maneuverability, energyLevel, energyControl] = row;
     return { strength, defense, speed, maneuverability, energyLevel, energyControl };
@@ -37,7 +39,7 @@ export function totalOf(stats: Stats) {
 }
 
 export function rankFor(total: number, bands: RankBand[] = DEFAULT_RANK_BANDS): Rank {
-  return bands.find((band) => total >= band.min)?.rank ?? "D";
+  return bands.find((band) => total >= band.min)?.rank ?? "E";
 }
 
 /** Why a set of cut-offs cannot be used, or null when it can. */
@@ -63,29 +65,32 @@ export type StoryPoint = {
 
 export const arcName = (arc: number) => ARCS.find((a) => a.id === arc)?.name ?? `Arc ${arc}`;
 
-export const chapterLabel = (ref: ChapterRef, counts: ChapterCounts) =>
-  `${arcName(ref.arc)} · Chapter ${chapterNumber(ref, counts)}`;
+export const chapterLabel = (ref: ChapterRef, outline: Outline) =>
+  `${arcName(ref.arc)} · Chapter ${chapterNumber(ref, outline)}`;
 
-export const isSample = (ref: ChapterRef) => isBefore(ref, RECORDED_CHAPTER);
+export function isSample(ref: ChapterRef, outline: Outline = STARTING_OUTLINE) {
+  const order = outline.flat();
+  return order.indexOf(idAt(ref, outline) ?? "") < order.indexOf(RECORDED_CHAPTER_ID);
+}
 
-/** True for a chapter that has no stats of its own yet, such as one just added. */
-export const isCarriedOver = (ref: ChapterRef) =>
-  ref.chapter > (ARCS.find((a) => a.id === ref.arc)?.chapters ?? 0);
+/** True for a chapter added here, which has no stats of its own yet. */
+export const isCarriedOver = (ref: ChapterRef, outline: Outline) =>
+  !STARTING_OUTLINE.flat().includes(idAt(ref, outline) ?? "");
 
 /** An arc shows the values at its last chapter. */
-export function pointsFor(view: StoryView, counts: ChapterCounts): StoryPoint[] {
+export function pointsFor(view: StoryView, outline: Outline): StoryPoint[] {
   if (view === "chapter") {
-    return chaptersOf(counts).map((ref) => ({
-      id: `${ref.arc}.${ref.chapter}`,
+    return chaptersOf(outline).map((ref) => ({
+      id: idAt(ref, outline) as string,
       ref,
-      label: chapterLabel(ref, counts),
-      tick: String(chapterNumber(ref, counts)),
-      isSample: isSample(ref),
+      label: chapterLabel(ref, outline),
+      tick: String(chapterNumber(ref, outline)),
+      isSample: isSample(ref, outline),
     }));
   }
-  return counts.map((count, index) => {
-    const ref = { arc: index + 1, chapter: count };
+  return outline.map((ids, index) => {
+    const ref = { arc: index + 1, chapter: ids.length };
     const label = arcName(ref.arc);
-    return { id: `${ref.arc}`, ref, label, tick: label, isSample: isSample(ref) };
+    return { id: `arc${ref.arc}`, ref, label, tick: label, isSample: isSample(ref, outline) };
   });
 }

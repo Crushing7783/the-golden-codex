@@ -1,13 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 
 import { SECTION_ICONS } from "@/components/codex/app-sidebar";
 import { PageHeader, SampleTag, SectionTitle } from "@/components/codex/bits";
 import { SectionLink } from "@/components/codex/section-link";
 import { useStoryPoint } from "@/components/codex/story-point";
-import { ARCS, CHARACTERS, CODEX_NAME, RECORDED_CHAPTER, SECTIONS, WUKONG } from "@/lib/codex-data";
-import { arcName, chapterLabel } from "@/lib/stats";
-import { chapterNumber } from "@/lib/story";
+import { CHARACTERS, CODEX_NAME, OTHER_PEOPLE, SECTIONS } from "@/lib/codex-data";
+import { STARTING_OUTLINE, chapterLabel, isCarriedOver } from "@/lib/stats";
+import { chaptersOf } from "@/lib/story";
 
 const DESCRIPTION = "Characters, powers and history of a private fantasy world.";
 
@@ -38,12 +38,12 @@ const RECENT = [
 ];
 
 function Home() {
-  const { latest, counts } = useStoryPoint();
+  const { latest, outline } = useStoryPoint();
 
   return (
     <div className="space-y-8">
       <PageHeader eyebrow="A private codex" title={CODEX_NAME}>
-        <p>The story stands at {chapterLabel(latest, counts)}.</p>
+        <p>The story stands at {chapterLabel(latest, outline)}.</p>
       </PageHeader>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -102,35 +102,22 @@ function Home() {
 
 /** Gaps found in the archive's own data. */
 function Warnings() {
-  const { counts } = useStoryPoint();
-  const missing = WUKONG.relationships.filter((r) => !CHARACTERS.some((c) => c.id === r.id));
-  const unwritten = ARCS.filter((a) => (counts[a.id - 1] ?? 0) > a.chapters);
+  const { outline } = useStoryPoint();
+  const added = chaptersOf(outline).filter((ref) => isCarriedOver(ref, outline));
+  const missing = Object.values(OTHER_PEOPLE);
 
   return (
     <section aria-label="Warnings">
       <SectionTitle>Warnings</SectionTitle>
       <ul className="plate divide-y">
-        {unwritten.map((a) => (
-          <Warning key={a.id}>
-            {arcName(a.id)} has chapters past{" "}
-            {chapterNumber({ arc: a.id, chapter: a.chapters }, counts)} with no stats of their own
-            yet.
+        {added.map((ref) => (
+          <Warning key={outline[ref.arc - 1]?.[ref.chapter - 1]}>
+            {chapterLabel(ref, outline)} has no stats of its own yet.
           </Warning>
         ))}
+        <Warning>No character sheet yet: {missing.join(", ")}.</Warning>
         <Warning>
-          {missing.map((r) => r.name).join(" and ")} are linked to{" "}
-          <Link
-            to="/characters/$characterId"
-            params={{ characterId: "wukong" }}
-            className="text-primary underline underline-offset-4"
-          >
-            Wukong
-          </Link>{" "}
-          but have no character sheet.
-        </Warning>
-        <Warning>
-          Stats before Chapter {chapterNumber(RECORDED_CHAPTER, counts)} of{" "}
-          {arcName(RECORDED_CHAPTER.arc)} are sample values, not your own.
+          Stats before Chapter {STARTING_OUTLINE.flat().length} are sample values, not your own.
         </Warning>
       </ul>
     </section>
