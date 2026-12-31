@@ -1,0 +1,7 @@
+{
+  "recordedChapterId": "arc2-ch05",
+  "arcs": [
+    {"id":1,"name":"The THK Order","chapterIds":["arc1-ch01","arc1-ch02","arc1-ch03","arc1-ch04","arc1-ch05","arc1-ch06","arc1-ch07","arc1-ch08","arc1-ch09","arc1-ch10","arc1-ch11","arc1-ch12","arc1-ch13"]},
+    {"id":2,"name":"The Shadow Garden","chapterIds":["arc2-ch01","arc2-ch02","arc2-ch03","arc2-ch04","arc2-ch05"]}
+  ]
+}

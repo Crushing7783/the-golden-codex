@@ -104,7 +104,7 @@ export const ELEMENT_STYLES: Record<Element, { icon: LucideIcon; text: string; t
   },
   Psychic: { icon: Eye, text: "text-psychic", tint: "border-psychic/35 bg-psychic/10" },
   Qi: { icon: CircleDot, text: "text-qi", tint: "border-qi/35 bg-qi/10" },
-  Arctic: { icon: Snowflake, text: "text-arctic", tint: "border-arctic/35 bg-arctic/10" },
+  Artic: { icon: Snowflake, text: "text-arctic", tint: "border-arctic/35 bg-arctic/10" },
   Ghost: { icon: Ghost, text: "text-ghost", tint: "border-ghost/35 bg-ghost/10" },
   Aero: { icon: Wind, text: "text-aero", tint: "border-aero/35 bg-aero/10" },
   Ground: { icon: Layers, text: "text-ground", tint: "border-ground/35 bg-ground/10" },

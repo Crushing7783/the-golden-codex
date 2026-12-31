@@ -25,14 +25,12 @@ describe("moves", () => {
       "Jìnghuà",
       "Wijnstok Bind",
       "Schützen",
-      "Sleep Powder",
     ]);
     expect(names(movesKnownBy("mio"))).toEqual([
       "Shadow Stalk",
       "Feral Swipe",
       "Cross Poison",
       "Hemotoxin",
-      "Spider Web",
     ]);
   });
 });

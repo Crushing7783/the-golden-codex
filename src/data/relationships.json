@@ -1,0 +1,17 @@
+{
+  "peopleWithoutSheets": {"emma":"Emma","the-madame":"The Madame","lu-bu":"Lu Bu","zhurong":"Zhurong","shaoyu":"Shaoyu","diao-chan":"Diao Chan","lolth":"Lolth"},
+  "bonds": [
+    {"a":"wukong","b":"emma","aIs":"Leader","bIs":"Subordinate","status":"Friend"},
+    {"a":"wukong","b":"mio","aIs":"Leader","bIs":"Subordinate","status":"Friend"},
+    {"a":"wukong","b":"kazama","aIs":"Leader","bIs":"Subordinate","status":"Friend"},
+    {"a":"wukong","b":"the-madame","aIs":"Friend / Partner","bIs":"Friend / Partner","status":"Strategic Alliance"},
+    {"a":"wukong","b":"lu-bu","aIs":"Rival","bIs":"Rival","status":"Adversarial"},
+    {"a":"wukong","b":"zhurong","aIs":"Secret Partner","bIs":"Secret Partner","status":"Reformist Allies"},
+    {"a":"wukong","b":"shaoyu","aIs":"Friend","bIs":"Friend","status":"Close Bond"},
+    {"a":"wukong","b":"diao-chan","aIs":"Political Opponent","bIs":"Political Opponent","status":"Tension"},
+    {"a":"kazama","b":"emma","aIs":"Co-worker","bIs":"Co-worker","status":"Friend"},
+    {"a":"mio","b":"emma","aIs":"Co-worker","bIs":"Co-worker","status":"Friend"},
+    {"a":"mio","b":"kazama","aIs":"Co-worker","bIs":"Co-worker","status":"Professional"},
+    {"a":"mio","b":"lolth","aIs":"Child","bIs":"Mother","status":"Distant"}
+  ]
+}

@@ -1,5 +1,8 @@
+import characters from "@/data/characters.json";
 import matchups from "@/data/elements.json";
 import movepool from "@/data/moves.json";
+import bonds from "@/data/relationships.json";
+import story from "@/data/story.json";
 /**
  * All world data for the design preview. Values the author supplied describe the
  * current chapter; chapter numbering and every earlier value are samples.
@@ -30,20 +33,11 @@ export const STAT_LABELS: Record<StatKey, string> = {
 
 export const STAT_MAX = 20;
 
-/**
- * The arcs and their chapters in reading order. Each chapter has a permanent id, so
- * inserting one never moves stats onto a different chapter.
- */
-const chapterIds = (arc: number, count: number) =>
-  Array.from({ length: count }, (_, i) => `arc${arc}-ch${String(i + 1).padStart(2, "0")}`);
-
-export const ARCS = [
-  { id: 1, name: "The THK Order", chapterIds: chapterIds(1, 13) },
-  { id: 2, name: "The Shadow Garden", chapterIds: chapterIds(2, 5) },
-];
+/** Content lives in src/data/*.json; this file gives it types. */
+export const ARCS = story.arcs;
 
 /** The chapter whose stats the author supplied. Every earlier value is a sample. */
-export const RECORDED_CHAPTER_ID = "arc2-ch05";
+export const RECORDED_CHAPTER_ID = story.recordedChapterId;
 
 /** Strength, Defense, Speed, Maneuverability, Energy Level, Energy Control */
 type StatRow = [number, number, number, number, number, number];
@@ -53,121 +47,19 @@ export type Character = {
   name: string;
   race: string;
   region: string;
-  age?: number;
+  age?: number | null;
   affinities: Element[];
+  /** Move ids from src/data/moves.json. */
+  moves: string[];
   /** Stats by chapter id. A chapter with no entry keeps the one before. */
   history: Record<string, StatRow>;
 };
 
-/** Matches rows listed in order, by arc number, to the ids of the starting chapters. */
-function byChapter(rows: Record<number, StatRow[]>): Record<string, StatRow> {
-  return Object.fromEntries(
-    ARCS.flatMap((arc) =>
-      (rows[arc.id] ?? []).map((row, i) => [arc.chapterIds[i] as string, row] as const),
-    ),
-  );
-}
-
-const REGION = "Gardenia / Kaminari";
-
-export const CHARACTERS: Character[] = [
-  {
-    id: "wukong",
-    age: 28,
-    affinities: ["Shadow", "Electric"],
-    name: "Wukong",
-    race: "Human",
-    region: REGION,
-    history: byChapter({
-      1: [
-        [6, 4, 8, 6, 9, 3],
-        [6, 4, 8, 6, 9, 3],
-        [7, 4, 9, 6, 9, 3],
-        [7, 4, 9, 6, 9, 3],
-        [7, 4, 9, 6, 10, 3],
-        [8, 5, 9, 7, 10, 4],
-        [8, 5, 9, 7, 10, 4],
-        [8, 5, 10, 8, 11, 4],
-        [8, 5, 10, 8, 11, 4],
-        [9, 5, 10, 8, 11, 4],
-        [9, 6, 11, 8, 11, 5],
-        [9, 6, 11, 8, 11, 5],
-        [10, 7, 11, 9, 12, 5],
-      ],
-      2: [
-        [10, 7, 11, 9, 12, 5],
-        [11, 7, 12, 9, 13, 6],
-        [11, 7, 12, 10, 13, 6],
-        [11, 7, 12, 10, 13, 6],
-        [12, 6, 13, 10, 14, 7],
-      ],
-    }),
-  },
-  {
-    id: "mio",
-    age: 26,
-    affinities: ["Toxin"],
-    name: "Mio",
-    race: "Jorōgumo",
-    region: REGION,
-    history: byChapter({
-      1: [
-        [10, 7, 8, 6, 6, 5],
-        [10, 7, 8, 6, 6, 5],
-        [11, 7, 8, 6, 6, 5],
-        [11, 7, 8, 6, 6, 5],
-        [11, 8, 9, 6, 7, 6],
-        [11, 8, 9, 6, 7, 6],
-        [12, 8, 9, 7, 7, 6],
-        [12, 8, 9, 7, 7, 6],
-        [12, 8, 9, 7, 7, 6],
-        [13, 8, 9, 7, 7, 7],
-        [13, 8, 9, 7, 7, 7],
-        [13, 9, 10, 7, 8, 7],
-        [13, 9, 10, 7, 8, 7],
-      ],
-      2: [
-        [13, 9, 10, 7, 8, 7],
-        [14, 9, 11, 8, 8, 7],
-        [14, 9, 11, 8, 9, 8],
-        [14, 9, 11, 8, 9, 8],
-        [15, 9, 10, 8, 8, 8],
-      ],
-    }),
-  },
-  {
-    id: "kazama",
-    age: 24,
-    affinities: ["Flora", "Light"],
-    name: "Kazama",
-    race: "Fairy",
-    region: REGION,
-    history: byChapter({
-      1: [
-        [3, 4, 5, 4, 12, 11],
-        [3, 4, 5, 4, 12, 11],
-        [3, 5, 5, 4, 12, 12],
-        [3, 5, 5, 4, 12, 12],
-        [3, 5, 6, 4, 13, 13],
-        [3, 5, 6, 4, 13, 13],
-        [3, 5, 6, 5, 14, 13],
-        [3, 5, 6, 5, 14, 13],
-        [4, 6, 6, 5, 14, 14],
-        [4, 6, 6, 5, 14, 14],
-        [4, 6, 6, 5, 14, 14],
-        [4, 6, 6, 5, 15, 15],
-        [4, 6, 6, 5, 15, 15],
-      ],
-      2: [
-        [4, 6, 6, 5, 15, 15],
-        [4, 6, 7, 6, 16, 15],
-        [4, 7, 7, 6, 16, 16],
-        [4, 7, 7, 6, 16, 16],
-        [4, 7, 7, 6, 17, 17],
-      ],
-    }),
-  },
-];
+export const CHARACTERS: Character[] = characters.map(({ stats, affinities, ...rest }) => ({
+  ...rest,
+  affinities: affinities as Element[],
+  history: stats as unknown as Record<string, StatRow>,
+}));
 
 export function findCharacter(id: string) {
   return CHARACTERS.find((c) => c.id === id);
@@ -182,7 +74,7 @@ export const ELEMENTS = [
   "Light",
   "Psychic",
   "Qi",
-  "Arctic",
+  "Artic",
   "Ghost",
   "Aero",
   "Ground",
@@ -221,21 +113,9 @@ export type Move = {
   knownBy: string[];
 };
 
-/** Which moves each character knows. The moves themselves are in src/data/moves.json. */
-export const KNOWN_MOVES: Record<string, string[]> = {
-  wukong: [
-    "raijin-punch",
-    "thunder",
-    "raiju",
-    "negoto",
-    "grasshopper",
-    "leaf-blade",
-    "iron-tail",
-    "afterimage",
-  ],
-  mio: ["shadow-stalk", "feral-swipe", "cross-poison", "hemotoxin", "spider-web"],
-  kazama: ["sakura-cutter", "jinghua", "wijnstok-bind", "schutzen", "sleep-powder"],
-};
+export const KNOWN_MOVES: Record<string, string[]> = Object.fromEntries(
+  CHARACTERS.map((c) => [c.id, c.moves]),
+);
 
 export const MOVES: Move[] = (movepool as Omit<Move, "knownBy">[]).map((move) => ({
   ...move,
@@ -243,49 +123,10 @@ export const MOVES: Move[] = (movepool as Omit<Move, "knownBy">[]).map((move) =>
 }));
 
 /** People named on a sheet who have no sheet of their own yet. */
-export const OTHER_PEOPLE: Record<string, string> = {
-  emma: "Emma",
-  "the-madame": "The Madame",
-  "lu-bu": "Lu Bu",
-  zhurong: "Zhurong",
-  shaoyu: "Shaoyu",
-  "diao-chan": "Diao Chan",
-  lolth: "Lolth",
-};
+export const OTHER_PEOPLE: Record<string, string> = bonds.peopleWithoutSheets;
 
 /** Each bond is written once; both sheets read it. `aIs` is what a is to b. */
-export const RELATIONSHIPS = [
-  { a: "wukong", b: "emma", aIs: "Leader", bIs: "Subordinate", status: "Friend" },
-  { a: "wukong", b: "mio", aIs: "Leader", bIs: "Subordinate", status: "Friend" },
-  { a: "wukong", b: "kazama", aIs: "Leader", bIs: "Subordinate", status: "Friend" },
-  {
-    a: "wukong",
-    b: "the-madame",
-    aIs: "Friend / Partner",
-    bIs: "Friend / Partner",
-    status: "Strategic Alliance",
-  },
-  { a: "wukong", b: "lu-bu", aIs: "Rival", bIs: "Rival", status: "Adversarial" },
-  {
-    a: "wukong",
-    b: "zhurong",
-    aIs: "Secret Partner",
-    bIs: "Secret Partner",
-    status: "Reformist Allies",
-  },
-  { a: "wukong", b: "shaoyu", aIs: "Friend", bIs: "Friend", status: "Close Bond" },
-  {
-    a: "wukong",
-    b: "diao-chan",
-    aIs: "Political Opponent",
-    bIs: "Political Opponent",
-    status: "Tension",
-  },
-  { a: "kazama", b: "emma", aIs: "Co-worker", bIs: "Co-worker", status: "Friend" },
-  { a: "mio", b: "emma", aIs: "Co-worker", bIs: "Co-worker", status: "Friend" },
-  { a: "mio", b: "kazama", aIs: "Co-worker", bIs: "Co-worker", status: "Professional" },
-  { a: "mio", b: "lolth", aIs: "Child", bIs: "Mother", status: "Distant" },
-];
+export const RELATIONSHIPS = bonds.bonds;
 
 export const personName = (id: string) => findCharacter(id)?.name ?? OTHER_PEOPLE[id] ?? id;
 
