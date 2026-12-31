@@ -1,10 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
-import { ELEMENT_STYLES, PageHeader, Placeholder, SectionTitle } from "@/components/codex/bits";
+import {
+  ELEMENT_STYLES,
+  ElementTag,
+  PageHeader,
+  Placeholder,
+  SectionTitle,
+} from "@/components/codex/bits";
 import { EntryError, MissingEntry } from "@/components/codex/coming-soon";
-import { CHARACTERS, CODEX_NAME } from "@/lib/codex-data";
-import { findElement, movesOfElement } from "@/lib/moves";
+import { CHARACTERS, CODEX_NAME, MATCHUPS } from "@/lib/codex-data";
+import { elementId, findElement, movesOfElement, sigilLabel } from "@/lib/moves";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/elements/$elementId")({
@@ -34,14 +40,19 @@ const SECTIONS_OF_TEXT = [
   { title: "Stereotypes", note: "How people who wield this element are typecast." },
   { title: "Cultural views", note: "How different peoples regard this element." },
   { title: "Properties", note: "What this element is and how it behaves." },
-  { title: "Strengths", note: "Where this element has the upper hand." },
-  { title: "Weaknesses", note: "Where this element falls short." },
 ];
+
+const MATCHUP_GROUPS = [
+  { key: "strongAgainst", title: "Strong against" },
+  { key: "weakAgainst", title: "Weak against" },
+  { key: "noEffectOn", title: "No effect on" },
+] as const;
 
 function ElementPage() {
   const { element } = Route.useLoaderData();
   const { icon: Icon, text, tint } = ELEMENT_STYLES[element];
   const moves = movesOfElement(element);
+  const matchup = MATCHUPS.find((m) => m.name === element);
 
   return (
     <div className="space-y-8">
@@ -64,15 +75,32 @@ function ElementPage() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid content-start gap-6 md:grid-cols-2">
-          {SECTIONS_OF_TEXT.map((section, i) => (
-            <section
-              key={section.title}
-              aria-label={section.title}
-              // The first three read as full-width passages; strengths sit beside weaknesses.
-              className={cn(i < 3 && "md:col-span-2")}
-            >
+          {SECTIONS_OF_TEXT.map((section) => (
+            <section key={section.title} aria-label={section.title} className="md:col-span-2">
               <SectionTitle>{section.title}</SectionTitle>
               <Placeholder>{section.note} Not written yet.</Placeholder>
+            </section>
+          ))}
+          {MATCHUP_GROUPS.map(({ key, title }) => (
+            <section key={key} aria-label={title} className="md:col-span-2">
+              <SectionTitle>{title}</SectionTitle>
+              <ul className="flex flex-wrap gap-2">
+                {matchup?.[key].length ? (
+                  matchup[key].map((other) => (
+                    <li key={other}>
+                      <Link
+                        to="/elements/$elementId"
+                        params={{ elementId: elementId(other) }}
+                        className="inline-block rounded-sm hover:brightness-125"
+                      >
+                        <ElementTag element={other} />
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <li className="text-muted-foreground">None</li>
+                )}
+              </ul>
             </section>
           ))}
         </div>
@@ -91,10 +119,12 @@ function ElementPage() {
                     {move.name}
                   </span>
                   <span className="block text-sm text-muted-foreground">
-                    Known by{" "}
-                    {CHARACTERS.filter((c) => move.knownBy.includes(c.id))
-                      .map((c) => c.name)
-                      .join(", ")}
+                    {move.type ?? "Type not set"} · Sigils: {sigilLabel(move.sigils)}
+                    {move.knownBy.length > 0
+                      ? ` · Known by ${CHARACTERS.filter((c) => move.knownBy.includes(c.id))
+                          .map((c) => c.name)
+                          .join(", ")}`
+                      : ""}
                   </span>
                 </Link>
               </li>

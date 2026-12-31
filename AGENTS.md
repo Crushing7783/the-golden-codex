@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Read chapter counts from the story-point context (starting values: `ARCS` in `src/lib/codex-data.ts`), never a fixed list, so chapters added in the app show everywhere. A chapter without its own stats inherits the previous one (`statsAt`).
+- Move and element data live in `src/data/moves.json` and `src/data/elements.json`. Edit those files for content; who knows which move is `KNOWN_MOVES` in `src/lib/codex-data.ts`. A move with `upgradeOf` cannot be held together with its base move.

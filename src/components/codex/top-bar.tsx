@@ -127,7 +127,7 @@ function ArchiveSearch() {
           {MOVES.map((move) => (
             <CommandItem
               key={move.id}
-              value={`${move.name} ${move.element}`}
+              value={`${move.name} ${move.element} ${move.id}`}
               onSelect={() => {
                 done();
                 void navigate({ to: "/moves/$moveId", params: { moveId: move.id } });

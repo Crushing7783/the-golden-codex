@@ -1,3 +1,5 @@
+import matchups from "@/data/elements.json";
+import movepool from "@/data/moves.json";
 /**
  * All world data for the design preview. Values the author supplied describe the
  * current chapter; chapter numbering and every earlier value are samples.
@@ -172,47 +174,73 @@ export function findCharacter(id: string) {
 }
 
 export const ELEMENTS = [
-  "Electric",
-  "Shadow",
-  "Beast",
+  "Fire",
+  "Water",
   "Flora",
-  "Metal",
-  "Aero",
+  "Beast",
+  "Shadow",
   "Light",
+  "Psychic",
+  "Qi",
+  "Arctic",
+  "Ghost",
+  "Aero",
+  "Ground",
+  "Electric",
+  "Rock",
+  "Metal",
   "Toxin",
+  "Draco",
+  "Angel",
+  "Demon",
 ] as const;
 
 export type Element = (typeof ELEMENTS)[number];
+
+export type ElementMatchup = {
+  name: Element;
+  strongAgainst: Element[];
+  weakAgainst: Element[];
+  noEffectOn: Element[];
+};
+
+export const MATCHUPS = matchups as ElementMatchup[];
 
 export type Move = {
   id: string;
   name: string;
   element: Element;
+  type: string | null;
+  sigils: "1" | "2" | "1-2" | null;
+  tags: string[];
+  /** Empty when the move is on a sheet but not yet in the movepool. */
+  description: string;
+  /** The move this one upgrades. A character holds one or the other. */
+  upgradeOf?: string;
   /** Character ids. */
   knownBy: string[];
 };
 
-/** Sample moves. Character sheets, element pages and move pages all read this one list. */
-export const MOVES: Move[] = [
-  { id: "raijin-punch", name: "Raijin Punch", element: "Electric", knownBy: ["wukong"] },
-  { id: "thunder", name: "Thunder", element: "Electric", knownBy: ["wukong"] },
-  { id: "raiju", name: "Raijū", element: "Electric", knownBy: ["wukong"] },
-  { id: "negoto", name: "Negoto", element: "Shadow", knownBy: ["wukong"] },
-  { id: "shadow-stalk", name: "Shadow Stalk", element: "Shadow", knownBy: ["mio"] },
-  { id: "grasshopper", name: "Grasshopper", element: "Beast", knownBy: ["wukong"] },
-  { id: "leaf-blade", name: "Leaf Blade", element: "Flora", knownBy: ["wukong"] },
-  { id: "sakura-cutter", name: "Sakura Cutter", element: "Flora", knownBy: ["kazama"] },
-  { id: "iron-tail", name: "Iron Tail", element: "Metal", knownBy: ["wukong"] },
-  { id: "afterimage", name: "Afterimage", element: "Aero", knownBy: ["wukong"] },
-  { id: "jinghua", name: "Jìnghuà", element: "Light", knownBy: ["kazama"] },
-  { id: "wijnstok-bind", name: "Wijnstok Bind", element: "Flora", knownBy: ["kazama"] },
-  { id: "schutzen", name: "Schützen", element: "Light", knownBy: ["kazama"] },
-  { id: "sleep-powder", name: "Sleep Powder", element: "Flora", knownBy: ["kazama"] },
-  { id: "feral-swipe", name: "Feral Swipe", element: "Beast", knownBy: ["mio"] },
-  { id: "cross-poison", name: "Cross Poison", element: "Toxin", knownBy: ["mio"] },
-  { id: "hemotoxin", name: "Hemotoxin", element: "Toxin", knownBy: ["mio"] },
-  { id: "spider-web", name: "Spider Web", element: "Toxin", knownBy: ["mio"] },
-];
+/** Which moves each character knows. The moves themselves are in src/data/moves.json. */
+export const KNOWN_MOVES: Record<string, string[]> = {
+  wukong: [
+    "raijin-punch",
+    "thunder",
+    "raiju",
+    "negoto",
+    "grasshopper",
+    "leaf-blade",
+    "iron-tail",
+    "afterimage",
+  ],
+  mio: ["shadow-stalk", "feral-swipe", "cross-poison", "hemotoxin", "spider-web"],
+  kazama: ["sakura-cutter", "jinghua", "wijnstok-bind", "schutzen", "sleep-powder"],
+};
+
+export const MOVES: Move[] = (movepool as Omit<Move, "knownBy">[]).map((move) => ({
+  ...move,
+  knownBy: Object.keys(KNOWN_MOVES).filter((id) => KNOWN_MOVES[id]?.includes(move.id)),
+}));
 
 /** People named on a sheet who have no sheet of their own yet. */
 export const OTHER_PEOPLE: Record<string, string> = {

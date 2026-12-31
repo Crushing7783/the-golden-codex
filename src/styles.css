@@ -53,6 +53,17 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-fire: var(--fire);
+  --color-water: var(--water);
+  --color-psychic: var(--psychic);
+  --color-qi: var(--qi);
+  --color-arctic: var(--arctic);
+  --color-ghost: var(--ghost);
+  --color-ground: var(--ground);
+  --color-rock: var(--rock);
+  --color-draco: var(--draco);
+  --color-angel: var(--angel);
+  --color-demon: var(--demon);
   --color-electric: var(--electric);
   --color-shadow-element: var(--shadow-element);
   --color-beast: var(--beast);
@@ -103,6 +114,17 @@
   --input: oklch(0.79 0.11 83 / 28%);
   --ring: oklch(0.79 0.11 83 / 70%);
 
+  --fire: oklch(0.72 0.14 40);
+  --water: oklch(0.74 0.1 250);
+  --psychic: oklch(0.76 0.12 340);
+  --qi: oklch(0.8 0.11 70);
+  --arctic: oklch(0.88 0.06 210);
+  --ghost: oklch(0.72 0.07 280);
+  --ground: oklch(0.72 0.08 60);
+  --rock: oklch(0.7 0.035 80);
+  --draco: oklch(0.68 0.13 290);
+  --angel: oklch(0.93 0.05 95);
+  --demon: oklch(0.66 0.16 18);
   --electric: oklch(0.82 0.095 225);
   --shadow-element: oklch(0.76 0.09 305);
   --beast: oklch(0.74 0.11 50);

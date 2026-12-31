@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, CircleDashed } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { ElementTag, PageHeader, Placeholder, SectionTitle } from "@/components/codex/bits";
 import { EntryError, MissingEntry } from "@/components/codex/coming-soon";
-import { CHARACTERS, CODEX_NAME } from "@/lib/codex-data";
-import { elementId, findMove } from "@/lib/moves";
+import { CHARACTERS, CODEX_NAME, type Move } from "@/lib/codex-data";
+import { elementId, findMove, sigilLabel, upgradesOf } from "@/lib/moves";
 
 export const Route = createFileRoute("/moves/$moveId")({
   loader: ({ params }) => {
@@ -32,6 +32,8 @@ export const Route = createFileRoute("/moves/$moveId")({
 function MovePage() {
   const { move } = Route.useLoaderData();
   const users = CHARACTERS.filter((c) => move.knownBy.includes(c.id));
+  const base = move.upgradeOf ? findMove(move.upgradeOf) : undefined;
+  const upgrades = upgradesOf(move.id);
 
   return (
     <div className="space-y-8">
@@ -56,34 +58,52 @@ function MovePage() {
         <div className="space-y-8">
           <section aria-label="Description">
             <SectionTitle>Description</SectionTitle>
-            <Placeholder>What this move does and how it looks. Not written yet.</Placeholder>
+            {move.description ? (
+              <div className="plate space-y-2 p-4">
+                {move.tags.length > 0 ? <p className="eyebrow">{move.tags.join(" · ")}</p> : null}
+                <p>{move.description}</p>
+              </div>
+            ) : (
+              <Placeholder>This move is not in the movepool yet.</Placeholder>
+            )}
           </section>
 
-          <section aria-label="Sigils used">
-            <SectionTitle note={<span className="eyebrow">One or both</span>}>
-              Sigils used
-            </SectionTitle>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {["First sigil", "Second sigil"].map((slot) => (
-                <li key={slot} className="plate flex items-center gap-4 p-4">
-                  <CircleDashed
-                    aria-hidden="true"
-                    strokeWidth={1}
-                    className="size-10 shrink-0 text-muted-foreground"
-                  />
-                  <span>
-                    <span className="eyebrow block">{slot}</span>
-                    <span className="text-muted-foreground italic">Not set</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+          <section aria-label="Details">
+            <SectionTitle>Details</SectionTitle>
+            <dl className="plate grid gap-4 p-4 sm:grid-cols-2">
+              <div>
+                <dt className="eyebrow">Type</dt>
+                <dd>{move.type ?? "Not set"}</dd>
+              </div>
+              <div>
+                <dt className="eyebrow">Sigils used</dt>
+                <dd>{sigilLabel(move.sigils)}</dd>
+              </div>
+            </dl>
           </section>
+
+          {base || upgrades.length > 0 ? (
+            <section aria-label="Upgrades">
+              <SectionTitle>Upgrades</SectionTitle>
+              <ul className="plate divide-y">
+                {base ? <UpgradeLink label="Upgraded from" move={base} /> : null}
+                {upgrades.map((upgrade) => (
+                  <UpgradeLink key={upgrade.id} label="Upgrades into" move={upgrade} />
+                ))}
+              </ul>
+              <p className="mt-2 text-sm text-muted-foreground">
+                A character can hold one of these, not both.
+              </p>
+            </section>
+          ) : null}
         </div>
 
         <section aria-label="Known by">
           <SectionTitle>Known by</SectionTitle>
           <ul className="plate divide-y">
+            {users.length === 0 ? (
+              <li className="px-4 py-3 text-muted-foreground">No one yet</li>
+            ) : null}
             {users.map((character) => (
               <li key={character.id}>
                 <Link
@@ -102,5 +122,20 @@ function MovePage() {
         </section>
       </div>
     </div>
+  );
+}
+
+function UpgradeLink({ label, move }: { label: string; move: Move }) {
+  return (
+    <li className="px-4 py-3">
+      <span className="eyebrow block">{label}</span>
+      <Link
+        to="/moves/$moveId"
+        params={{ moveId: move.id }}
+        className="font-display text-lg underline decoration-primary/50 underline-offset-4 hover:text-primary"
+      >
+        {move.name}
+      </Link>
+    </li>
   );
 }

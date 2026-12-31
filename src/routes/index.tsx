@@ -5,8 +5,9 @@ import { SECTION_ICONS } from "@/components/codex/app-sidebar";
 import { PageHeader, SampleTag, SectionTitle } from "@/components/codex/bits";
 import { SectionLink } from "@/components/codex/section-link";
 import { useStoryPoint } from "@/components/codex/story-point";
-import { CHARACTERS, CODEX_NAME, OTHER_PEOPLE, SECTIONS } from "@/lib/codex-data";
+import { CHARACTERS, CODEX_NAME, KNOWN_MOVES, OTHER_PEOPLE, SECTIONS } from "@/lib/codex-data";
 import { STARTING_OUTLINE, chapterLabel, isCarriedOver } from "@/lib/stats";
+import { upgradeConflicts } from "@/lib/moves";
 import { chaptersOf } from "@/lib/story";
 
 const DESCRIPTION = "Characters, powers and history of a private fantasy world.";
@@ -105,6 +106,11 @@ function Warnings() {
   const { outline } = useStoryPoint();
   const added = chaptersOf(outline).filter((ref) => isCarriedOver(ref, outline));
   const missing = Object.values(OTHER_PEOPLE);
+  const clashes = CHARACTERS.flatMap((c) =>
+    upgradeConflicts(KNOWN_MOVES[c.id] ?? []).map(
+      ([base, upgrade]) => `${c.name} holds both ${base.name} and its upgrade, ${upgrade.name}.`,
+    ),
+  );
 
   return (
     <section aria-label="Warnings">
@@ -114,6 +120,9 @@ function Warnings() {
           <Warning key={outline[ref.arc - 1]?.[ref.chapter - 1]}>
             {chapterLabel(ref, outline)} has no stats of its own yet.
           </Warning>
+        ))}
+        {clashes.map((text) => (
+          <Warning key={text}>{text}</Warning>
         ))}
         <Warning>No character sheet yet: {missing.join(", ")}.</Warning>
         <Warning>

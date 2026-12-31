@@ -1,4 +1,25 @@
-import { Anvil, Leaf, Moon, PawPrint, Skull, Sun, Wind, Zap, type LucideIcon } from "lucide-react";
+import {
+  Anvil,
+  CircleDot,
+  Droplet,
+  Eye,
+  Feather,
+  Flame,
+  Ghost,
+  Layers,
+  Leaf,
+  Moon,
+  Mountain,
+  PawPrint,
+  Shell,
+  Skull,
+  Snowflake,
+  Sun,
+  VenetianMask,
+  Wind,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { Element } from "@/lib/codex-data";
@@ -67,22 +88,33 @@ export function SampleTag({ children = "Sample" }: { children?: ReactNode }) {
 
 /** Class names are written out in full so the stylesheet can find them. */
 export const ELEMENT_STYLES: Record<Element, { icon: LucideIcon; text: string; tint: string }> = {
-  Electric: { icon: Zap, text: "text-electric", tint: "border-electric/35 bg-electric/10" },
+  Fire: { icon: Flame, text: "text-fire", tint: "border-fire/35 bg-fire/10" },
+  Water: { icon: Droplet, text: "text-water", tint: "border-water/35 bg-water/10" },
+  Flora: { icon: Leaf, text: "text-flora", tint: "border-flora/35 bg-flora/10" },
+  Beast: { icon: PawPrint, text: "text-beast", tint: "border-beast/35 bg-beast/10" },
   Shadow: {
     icon: Moon,
     text: "text-shadow-element",
     tint: "border-shadow-element/35 bg-shadow-element/10",
   },
-  Beast: { icon: PawPrint, text: "text-beast", tint: "border-beast/35 bg-beast/10" },
-  Flora: { icon: Leaf, text: "text-flora", tint: "border-flora/35 bg-flora/10" },
-  Metal: { icon: Anvil, text: "text-metal", tint: "border-metal/35 bg-metal/10" },
-  Aero: { icon: Wind, text: "text-aero", tint: "border-aero/35 bg-aero/10" },
   Light: {
     icon: Sun,
     text: "text-light-element",
     tint: "border-light-element/35 bg-light-element/10",
   },
+  Psychic: { icon: Eye, text: "text-psychic", tint: "border-psychic/35 bg-psychic/10" },
+  Qi: { icon: CircleDot, text: "text-qi", tint: "border-qi/35 bg-qi/10" },
+  Arctic: { icon: Snowflake, text: "text-arctic", tint: "border-arctic/35 bg-arctic/10" },
+  Ghost: { icon: Ghost, text: "text-ghost", tint: "border-ghost/35 bg-ghost/10" },
+  Aero: { icon: Wind, text: "text-aero", tint: "border-aero/35 bg-aero/10" },
+  Ground: { icon: Layers, text: "text-ground", tint: "border-ground/35 bg-ground/10" },
+  Electric: { icon: Zap, text: "text-electric", tint: "border-electric/35 bg-electric/10" },
+  Rock: { icon: Mountain, text: "text-rock", tint: "border-rock/35 bg-rock/10" },
+  Metal: { icon: Anvil, text: "text-metal", tint: "border-metal/35 bg-metal/10" },
   Toxin: { icon: Skull, text: "text-toxin", tint: "border-toxin/35 bg-toxin/10" },
+  Draco: { icon: Shell, text: "text-draco", tint: "border-draco/35 bg-draco/10" },
+  Angel: { icon: Feather, text: "text-angel", tint: "border-angel/35 bg-angel/10" },
+  Demon: { icon: VenetianMask, text: "text-demon", tint: "border-demon/35 bg-demon/10" },
 };
 
 export function ElementTag({ element }: { element: Element }) {

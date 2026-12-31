@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CODEX_NAME, ELEMENTS, MOVES, findCharacter } from "@/lib/codex-data";
-import { elementId, filterMoves } from "@/lib/moves";
+import { elementId, filterMoves, sigilLabel } from "@/lib/moves";
 import { cn } from "@/lib/utils";
 
 const TITLE = `Moves | ${CODEX_NAME}`;
@@ -103,6 +103,8 @@ function MovesPage() {
             <TableRow className="hover:bg-transparent">
               <TableHead>Move</TableHead>
               <TableHead>Element</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Sigils</TableHead>
               <TableHead>Known by</TableHead>
             </TableRow>
           </TableHeader>
@@ -121,6 +123,8 @@ function MovesPage() {
                 <TableCell>
                   <ElementTag element={move.element} />
                 </TableCell>
+                <TableCell>{move.type ?? "Not set"}</TableCell>
+                <TableCell>{sigilLabel(move.sigils)}</TableCell>
                 <TableCell>
                   <span className="flex flex-wrap gap-x-4">
                     {move.knownBy.map((id) => (
@@ -139,7 +143,7 @@ function MovesPage() {
             ))}
             {moves.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={3} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
                   No move matches.{" "}
                   <Button variant="link" onClick={() => set({ q: "", element: "all" })}>
                     Clear search and filter
