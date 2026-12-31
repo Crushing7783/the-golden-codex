@@ -31,8 +31,18 @@ export function GrowthChart({ character, points }: { character: Character; point
             {first && last && first !== last ? (
               <ReferenceArea x1={first.id} x2={last.id} fill="var(--muted)" fillOpacity={0.45} />
             ) : null}
-            <XAxis dataKey="id" tick={tick} stroke="var(--input)" />
-            <YAxis domain={[0, STAT_MAX]} ticks={[0, 5, 10, 15, 20]} tick={tick} stroke="var(--input)" />
+            <XAxis
+              dataKey="id"
+              tickFormatter={(id) => points.find((p) => p.id === id)?.tick ?? id}
+              tick={tick}
+              stroke="var(--input)"
+            />
+            <YAxis
+              domain={[0, STAT_MAX]}
+              ticks={[0, 5, 10, 15, 20]}
+              tick={tick}
+              stroke="var(--input)"
+            />
             <Tooltip
               contentStyle={{
                 background: "var(--popover)",

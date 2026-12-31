@@ -15,3 +15,16 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+describe("Elements and Moves routing", () => {
+  it.each([
+    ["/elements", "/elements/"],
+    ["/elements/toxin", "/elements/$elementId"],
+    ["/moves", "/moves/"],
+    ["/moves/spider-web", "/moves/$moveId"],
+  ])("opens %s on its own page", (path, routeId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);
+  });
+});

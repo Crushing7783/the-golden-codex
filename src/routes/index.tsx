@@ -5,8 +5,9 @@ import { SECTION_ICONS } from "@/components/codex/app-sidebar";
 import { PageHeader, SampleTag, SectionTitle } from "@/components/codex/bits";
 import { SectionLink } from "@/components/codex/section-link";
 import { useStoryPoint } from "@/components/codex/story-point";
-import { ARCS, CHARACTERS, CODEX_NAME, SECTIONS, WUKONG } from "@/lib/codex-data";
+import { ARCS, CHARACTERS, CODEX_NAME, RECORDED_CHAPTER, SECTIONS, WUKONG } from "@/lib/codex-data";
 import { arcName, chapterLabel } from "@/lib/stats";
+import { chapterNumber } from "@/lib/story";
 
 const DESCRIPTION = "Characters, powers and history of a private fantasy world.";
 
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const BUILT = new Set<string>(["characters", "progression"]);
+const BUILT = new Set<string>(["characters", "progression", "elements", "moves"]);
 
 /** Made up: the design preview keeps no edit history. */
 const RECENT = [
@@ -37,12 +38,12 @@ const RECENT = [
 ];
 
 function Home() {
-  const { latest } = useStoryPoint();
+  const { latest, counts } = useStoryPoint();
 
   return (
     <div className="space-y-8">
       <PageHeader eyebrow="A private codex" title={CODEX_NAME}>
-        <p>The story stands at {chapterLabel(latest)}.</p>
+        <p>The story stands at {chapterLabel(latest, counts)}.</p>
       </PageHeader>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -80,7 +81,10 @@ function Home() {
             <SectionTitle note={<SampleTag />}>Recently edited</SectionTitle>
             <ul className="plate divide-y">
               {RECENT.map((page) => (
-                <li key={page.title} className="flex items-baseline justify-between gap-3 px-4 py-3">
+                <li
+                  key={page.title}
+                  className="flex items-baseline justify-between gap-3 px-4 py-3"
+                >
                   <span className="min-w-0">
                     <span className="block truncate">{page.title}</span>
                     <span className="eyebrow">{page.kind}</span>
@@ -108,7 +112,9 @@ function Warnings() {
       <ul className="plate divide-y">
         {unwritten.map((a) => (
           <Warning key={a.id}>
-            {arcName(a.id)} has chapters past {a.chapters} with no stats of their own yet.
+            {arcName(a.id)} has chapters past{" "}
+            {chapterNumber({ arc: a.id, chapter: a.chapters }, counts)} with no stats of their own
+            yet.
           </Warning>
         ))}
         <Warning>
@@ -123,7 +129,8 @@ function Warnings() {
           but have no character sheet.
         </Warning>
         <Warning>
-          Stats before Chapter 5 of The Shadow Garden are sample values, not your own.
+          Stats before Chapter {chapterNumber(RECORDED_CHAPTER, counts)} of{" "}
+          {arcName(RECORDED_CHAPTER.arc)} are sample values, not your own.
         </Warning>
       </ul>
     </section>

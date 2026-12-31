@@ -151,17 +151,48 @@ export function findCharacter(id: string) {
   return CHARACTERS.find((c) => c.id === id);
 }
 
-export type Element = "Electric" | "Shadow";
+export const ELEMENTS = [
+  "Electric",
+  "Shadow",
+  "Beast",
+  "Flora",
+  "Metal",
+  "Aero",
+  "Light",
+  "Toxin",
+] as const;
+
+export type Element = (typeof ELEMENTS)[number];
+
+export type Move = {
+  id: string;
+  name: string;
+  element: Element;
+  /** Character ids. */
+  knownBy: string[];
+};
+
+/** Sample moves. Character sheets, element pages and move pages all read this one list. */
+export const MOVES: Move[] = [
+  { id: "raijin-punch", name: "Raijin Punch", element: "Electric", knownBy: ["wukong"] },
+  { id: "thunder", name: "Thunder", element: "Electric", knownBy: ["wukong"] },
+  { id: "raiju", name: "Raijū", element: "Electric", knownBy: ["wukong"] },
+  { id: "negoto", name: "Negoto", element: "Shadow", knownBy: ["wukong"] },
+  { id: "shadow-stalk", name: "Shadow Stalk", element: "Shadow", knownBy: ["mio"] },
+  { id: "grasshopper", name: "Grasshopper", element: "Beast", knownBy: ["wukong"] },
+  { id: "leaf-blade", name: "Leaf Blade", element: "Flora", knownBy: ["wukong"] },
+  { id: "sakura-cutter", name: "Sakura Cutter", element: "Flora", knownBy: ["kazama"] },
+  { id: "iron-tail", name: "Iron Tail", element: "Metal", knownBy: ["wukong"] },
+  { id: "afterimage", name: "Afterimage", element: "Aero", knownBy: ["wukong"] },
+  { id: "jinghua", name: "Jìnghuà", element: "Light", knownBy: ["kazama"] },
+  { id: "cross-poison", name: "Cross Poison", element: "Toxin", knownBy: ["mio"] },
+  { id: "hemotoxin", name: "Hemotoxin", element: "Toxin", knownBy: ["mio"] },
+  { id: "spider-web", name: "Spider Web", element: "Toxin", knownBy: ["mio"] },
+];
 
 export const WUKONG = {
   age: 28,
   affinities: ["Shadow", "Electric"] as Element[],
-  moves: [
-    { name: "Raijin Punch", element: "Electric" as Element },
-    { name: "Thunder", element: "Electric" as Element },
-    { name: "Negoto", element: "Shadow" as Element },
-    { name: "Raijū", element: "Electric" as Element },
-  ],
   relationships: [
     { id: "emma", name: "Emma", bond: "Subordinate" },
     { id: "kazama", name: "Kazama", bond: "Subordinate" },

@@ -13,6 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectionRouteImport } from './routes/$section'
 import { Route as ProgressionRouteImport } from './routes/progression'
 import { Route as CharactersCharacterIdRouteImport } from './routes/characters.$characterId'
+import { Route as ElementsIndexRouteImport } from './routes/elements.index'
+import { Route as ElementsElementIdRouteImport } from './routes/elements.$elementId'
+import { Route as MovesIndexRouteImport } from './routes/moves.index'
+import { Route as MovesMoveIdRouteImport } from './routes/moves.$moveId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +38,46 @@ const CharactersCharacterIdRoute = CharactersCharacterIdRouteImport.update({
   path: '/characters/$characterId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ElementsIndexRoute = ElementsIndexRouteImport.update({
+  id: '/elements/',
+  path: '/elements/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ElementsElementIdRoute = ElementsElementIdRouteImport.update({
+  id: '/elements/$elementId',
+  path: '/elements/$elementId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MovesIndexRoute = MovesIndexRouteImport.update({
+  id: '/moves/',
+  path: '/moves/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MovesMoveIdRoute = MovesMoveIdRouteImport.update({
+  id: '/moves/$moveId',
+  path: '/moves/$moveId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
   '/progression': typeof ProgressionRoute
   '/characters/$characterId': typeof CharactersCharacterIdRoute
+  '/elements/$elementId': typeof ElementsElementIdRoute
+  '/moves/$moveId': typeof MovesMoveIdRoute
+  '/elements/': typeof ElementsIndexRoute
+  '/moves/': typeof MovesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
   '/progression': typeof ProgressionRoute
   '/characters/$characterId': typeof CharactersCharacterIdRoute
+  '/elements/$elementId': typeof ElementsElementIdRoute
+  '/moves/$moveId': typeof MovesMoveIdRoute
+  '/elements': typeof ElementsIndexRoute
+  '/moves': typeof MovesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,14 +85,42 @@ export interface FileRoutesById {
   '/$section': typeof SectionRoute
   '/progression': typeof ProgressionRoute
   '/characters/$characterId': typeof CharactersCharacterIdRoute
+  '/elements/$elementId': typeof ElementsElementIdRoute
+  '/moves/$moveId': typeof MovesMoveIdRoute
+  '/elements/': typeof ElementsIndexRoute
+  '/moves/': typeof MovesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$section' | '/progression' | '/characters/$characterId'
+  fullPaths:
+    | '/'
+    | '/$section'
+    | '/progression'
+    | '/characters/$characterId'
+    | '/elements/$elementId'
+    | '/moves/$moveId'
+    | '/elements/'
+    | '/moves/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$section' | '/progression' | '/characters/$characterId'
+  to:
+    | '/'
+    | '/$section'
+    | '/progression'
+    | '/characters/$characterId'
+    | '/elements/$elementId'
+    | '/moves/$moveId'
+    | '/elements'
+    | '/moves'
   id:
-    '__root__' | '/' | '/$section' | '/progression' | '/characters/$characterId'
+    | '__root__'
+    | '/'
+    | '/$section'
+    | '/progression'
+    | '/characters/$characterId'
+    | '/elements/$elementId'
+    | '/moves/$moveId'
+    | '/elements/'
+    | '/moves/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -68,6 +128,10 @@ export interface RootRouteChildren {
   SectionRoute: typeof SectionRoute
   ProgressionRoute: typeof ProgressionRoute
   CharactersCharacterIdRoute: typeof CharactersCharacterIdRoute
+  ElementsElementIdRoute: typeof ElementsElementIdRoute
+  MovesMoveIdRoute: typeof MovesMoveIdRoute
+  ElementsIndexRoute: typeof ElementsIndexRoute
+  MovesIndexRoute: typeof MovesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -100,6 +164,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CharactersCharacterIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/elements/': {
+      id: '/elements/'
+      path: '/elements'
+      fullPath: '/elements/'
+      preLoaderRoute: typeof ElementsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/elements/$elementId': {
+      id: '/elements/$elementId'
+      path: '/elements/$elementId'
+      fullPath: '/elements/$elementId'
+      preLoaderRoute: typeof ElementsElementIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/moves/': {
+      id: '/moves/'
+      path: '/moves'
+      fullPath: '/moves/'
+      preLoaderRoute: typeof MovesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/moves/$moveId': {
+      id: '/moves/$moveId'
+      path: '/moves/$moveId'
+      fullPath: '/moves/$moveId'
+      preLoaderRoute: typeof MovesMoveIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -108,6 +200,10 @@ const rootRouteChildren: RootRouteChildren = {
   SectionRoute: SectionRoute,
   ProgressionRoute: ProgressionRoute,
   CharactersCharacterIdRoute: CharactersCharacterIdRoute,
+  ElementsElementIdRoute: ElementsElementIdRoute,
+  MovesMoveIdRoute: MovesMoveIdRoute,
+  ElementsIndexRoute: ElementsIndexRoute,
+  MovesIndexRoute: MovesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,11 @@
 import { ARCS, RECORDED_CHAPTER, STAT_KEYS, type Character, type Stats } from "@/lib/codex-data";
-import { chaptersOf, isBefore, type ChapterCounts, type ChapterRef } from "@/lib/story";
+import {
+  chapterNumber,
+  chaptersOf,
+  isBefore,
+  type ChapterCounts,
+  type ChapterRef,
+} from "@/lib/story";
 
 export type Rank = "S" | "A" | "B" | "C" | "D";
 
@@ -50,12 +56,15 @@ export type StoryPoint = {
   /** The chapter whose values this point shows. */
   ref: ChapterRef;
   label: string;
+  /** Short form for a chart axis. */
+  tick: string;
   isSample: boolean;
 };
 
 export const arcName = (arc: number) => ARCS.find((a) => a.id === arc)?.name ?? `Arc ${arc}`;
 
-export const chapterLabel = (ref: ChapterRef) => `${arcName(ref.arc)} · Chapter ${ref.chapter}`;
+export const chapterLabel = (ref: ChapterRef, counts: ChapterCounts) =>
+  `${arcName(ref.arc)} · Chapter ${chapterNumber(ref, counts)}`;
 
 export const isSample = (ref: ChapterRef) => isBefore(ref, RECORDED_CHAPTER);
 
@@ -69,12 +78,14 @@ export function pointsFor(view: StoryView, counts: ChapterCounts): StoryPoint[] 
     return chaptersOf(counts).map((ref) => ({
       id: `${ref.arc}.${ref.chapter}`,
       ref,
-      label: chapterLabel(ref),
+      label: chapterLabel(ref, counts),
+      tick: String(chapterNumber(ref, counts)),
       isSample: isSample(ref),
     }));
   }
   return counts.map((count, index) => {
     const ref = { arc: index + 1, chapter: count };
-    return { id: `${ref.arc}`, ref, label: arcName(ref.arc), isSample: isSample(ref) };
+    const label = arcName(ref.arc);
+    return { id: `${ref.arc}`, ref, label, tick: label, isSample: isSample(ref) };
   });
 }

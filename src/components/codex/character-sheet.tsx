@@ -1,6 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { ImageIcon, UserRound } from "lucide-react";
-import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from "recharts";
+import {
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  ResponsiveContainer,
+} from "recharts";
 
 import { ElementTag, PageHeader, RankSeal, SampleTag, SectionTitle } from "@/components/codex/bits";
 import { useRankBands } from "@/components/codex/rank-bands";
@@ -14,14 +21,18 @@ import {
   type Character,
   type Stats,
 } from "@/lib/codex-data";
+import { movesKnownBy } from "@/lib/moves";
 import { chapterLabel, isCarriedOver, isSample, rankFor, statsAt, totalOf } from "@/lib/stats";
 
 export function CharacterSheet({ character }: { character: Character }) {
-  const { arc, chapter } = useStoryPoint();
+  const { arc, chapter, counts } = useStoryPoint();
   const { bands } = useRankBands();
   const ref = { arc, chapter };
   const stats = statsAt(character, ref);
   const total = totalOf(stats);
+  // Only Wukong's age, affinities and bonds have been given.
+  const profile = character.id === "wukong" ? WUKONG : null;
+  const moves = movesKnownBy(character.id);
 
   return (
     <div className="space-y-8">
@@ -40,7 +51,7 @@ export function CharacterSheet({ character }: { character: Character }) {
         }
       >
         <p className="flex flex-wrap items-center gap-2">
-          Stats at {chapterLabel(ref)}
+          Stats at {chapterLabel(ref, counts)}
           {isSample(ref) ? <SampleTag /> : null}
           {isCarriedOver(ref) ? <SampleTag>Carried over</SampleTag> : null}
         </p>
@@ -50,7 +61,11 @@ export function CharacterSheet({ character }: { character: Character }) {
         <aside className="space-y-4">
           <div className="plate grid aspect-[3/4] place-items-center">
             <div className="text-center text-muted-foreground">
-              <UserRound aria-hidden="true" strokeWidth={0.75} className="mx-auto size-24 opacity-60" />
+              <UserRound
+                aria-hidden="true"
+                strokeWidth={0.75}
+                className="mx-auto size-24 opacity-60"
+              />
               <p className="eyebrow mt-2">Portrait to come</p>
             </div>
           </div>
@@ -64,14 +79,18 @@ export function CharacterSheet({ character }: { character: Character }) {
           </ul>
           <dl className="plate divide-y">
             <Fact label="Race">{character.race}</Fact>
-            <Fact label="Age">{WUKONG.age}</Fact>
+            <Fact label="Age">{profile?.age ?? <NotSet />}</Fact>
             <Fact label="Location">{character.region}</Fact>
             <Fact label="Affinities">
-              <span className="mt-1 flex flex-wrap gap-2">
-                {WUKONG.affinities.map((element) => (
-                  <ElementTag key={element} element={element} />
-                ))}
-              </span>
+              {profile ? (
+                <span className="mt-1 flex flex-wrap gap-2">
+                  {profile.affinities.map((element) => (
+                    <ElementTag key={element} element={element} />
+                  ))}
+                </span>
+              ) : (
+                <NotSet />
+              )}
             </Fact>
           </dl>
         </aside>
@@ -88,10 +107,18 @@ export function CharacterSheet({ character }: { character: Character }) {
           <section aria-label="Moves">
             <SectionTitle>Moves</SectionTitle>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {WUKONG.moves.map((move) => (
-                <li key={move.name} className="plate flex flex-wrap items-center justify-between gap-2 p-4">
-                  <h3 className="text-lg">{move.name}</h3>
-                  <ElementTag element={move.element} />
+              {moves.map((move) => (
+                <li key={move.id}>
+                  <Link
+                    to="/moves/$moveId"
+                    params={{ moveId: move.id }}
+                    className="plate flex h-full flex-wrap items-center justify-between gap-2 p-4 transition-colors hover:border-primary/55"
+                  >
+                    <h3 className="text-lg underline decoration-primary/50 underline-offset-4">
+                      {move.name}
+                    </h3>
+                    <ElementTag element={move.element} />
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -99,31 +126,39 @@ export function CharacterSheet({ character }: { character: Character }) {
 
           <section aria-label="Relationships">
             <SectionTitle>Relationships</SectionTitle>
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {WUKONG.relationships.map((person) => (
-                <li key={person.id} className="plate p-4">
-                  <p className="eyebrow">{person.bond}</p>
-                  <h3 className="mt-1 text-lg">
-                    {findCharacter(person.id) ? (
-                      <Link
-                        to="/characters/$characterId"
-                        params={{ characterId: person.id }}
-                        className="underline decoration-primary/50 underline-offset-4 hover:text-primary"
-                      >
-                        {person.name}
-                      </Link>
-                    ) : (
-                      person.name
-                    )}
-                  </h3>
-                </li>
-              ))}
-            </ul>
+            {profile ? (
+              <ul className="grid gap-3 sm:grid-cols-3">
+                {profile.relationships.map((person) => (
+                  <li key={person.id} className="plate p-4">
+                    <p className="eyebrow">{person.bond}</p>
+                    <h3 className="mt-1 text-lg">
+                      {findCharacter(person.id) ? (
+                        <Link
+                          to="/characters/$characterId"
+                          params={{ characterId: person.id }}
+                          className="underline decoration-primary/50 underline-offset-4 hover:text-primary"
+                        >
+                          {person.name}
+                        </Link>
+                      ) : (
+                        person.name
+                      )}
+                    </h3>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">No relationships recorded yet.</p>
+            )}
           </section>
         </div>
       </div>
     </div>
   );
+}
+
+function NotSet() {
+  return <span className="text-muted-foreground italic">Not set</span>;
 }
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {

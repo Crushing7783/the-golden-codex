@@ -21,11 +21,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { ARCS, CHARACTERS, SECTIONS, WUKONG } from "@/lib/codex-data";
-import { isSameChapter } from "@/lib/story";
-
-/** Lets "raiju" find "Raijū" and "jorogumo" find "Jorōgumo". */
-const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+import { ARCS, CHARACTERS, ELEMENTS, MOVES, SECTIONS } from "@/lib/codex-data";
+import { elementId, plain } from "@/lib/moves";
+import { chapterNumber, isSameChapter } from "@/lib/story";
 
 export function TopBar() {
   return (
@@ -70,13 +68,15 @@ function ArchiveSearch() {
     done();
     if (section === "characters") openCharacter("wukong");
     else if (section === "progression") void navigate({ to: "/progression" });
+    else if (section === "elements") void navigate({ to: "/elements" });
+    else if (section === "moves") void navigate({ to: "/moves" });
     else void navigate({ to: "/$section", params: { section } });
   };
 
   return (
     <Command
       className="relative h-auto max-w-xl min-w-0 flex-1 overflow-visible bg-transparent"
-      filter={(value, search) => (plain(value).toLowerCase().includes(plain(search).toLowerCase()) ? 1 : 0)}
+      filter={(value, search) => (plain(value).includes(plain(search)) ? 1 : 0)}
     >
       <div className="flex h-10 items-center gap-2 rounded-md border border-input bg-card/60 px-3 focus-within:ring-2 focus-within:ring-ring">
         <Search aria-hidden="true" className="size-4 shrink-0 text-primary" />
@@ -112,21 +112,46 @@ function ArchiveSearch() {
         <CommandEmpty>Nothing in the archive matches.</CommandEmpty>
         <CommandGroup heading="Characters">
           {CHARACTERS.map((c) => (
-            <CommandItem key={c.id} value={`${c.name} ${c.race}`} onSelect={() => openCharacter(c.id)}>
+            <CommandItem
+              key={c.id}
+              value={`${c.name} ${c.race}`}
+              onSelect={() => openCharacter(c.id)}
+            >
               {c.name}
               <span className="ml-auto text-muted-foreground">{c.race}</span>
             </CommandItem>
           ))}
         </CommandGroup>
         <CommandGroup heading="Moves">
-          {WUKONG.moves.map((move) => (
+          {MOVES.map((move) => (
             <CommandItem
-              key={move.name}
+              key={move.id}
               value={`${move.name} ${move.element}`}
-              onSelect={() => openCharacter("wukong")}
+              onSelect={() => {
+                done();
+                void navigate({ to: "/moves/$moveId", params: { moveId: move.id } });
+              }}
             >
               {move.name}
-              <span className="ml-auto text-muted-foreground">Wukong</span>
+              <span className="ml-auto text-muted-foreground">{move.element}</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        <CommandGroup heading="Elements">
+          {ELEMENTS.map((element) => (
+            <CommandItem
+              key={element}
+              value={`${element} element`}
+              onSelect={() => {
+                done();
+                void navigate({
+                  to: "/elements/$elementId",
+                  params: { elementId: elementId(element) },
+                });
+              }}
+            >
+              {element}
+              <span className="ml-auto text-muted-foreground">Element</span>
             </CommandItem>
           ))}
         </CommandGroup>
@@ -170,7 +195,7 @@ function StorySelector() {
         <SelectContent>
           {Array.from({ length: counts[arc - 1] ?? 0 }, (_, i) => (
             <SelectItem key={i + 1} value={String(i + 1)}>
-              Chapter {i + 1}
+              Chapter {chapterNumber({ arc, chapter: i + 1 }, counts)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -201,6 +226,7 @@ function AddChapter() {
         <h2 className="text-lg">Add a chapter</h2>
         {arcs.map((a, index) => {
           const count = counts[a.id - 1] ?? 0;
+          const last = chapterNumber({ arc: a.id, chapter: count }, counts);
           return (
             <div key={a.id} className="space-y-1">
               <Button
@@ -211,8 +237,11 @@ function AddChapter() {
                   setOpen(false);
                 }}
               >
-                <span>Add Chapter {count + 1}</span>
-                <span className="text-xs opacity-75">{a.name}</span>
+                <span>Add Chapter {last + 1}</span>
+                <span className="text-xs opacity-75">
+                  {a.name}
+                  {index === 0 ? "" : " · later chapters move up one"}
+                </span>
               </Button>
               {count > a.chapters ? (
                 <Button
@@ -221,7 +250,7 @@ function AddChapter() {
                   className="h-auto px-0 text-muted-foreground"
                   onClick={() => removeAddedChapter(a.id)}
                 >
-                  Remove Chapter {count} from {a.name}
+                  Remove Chapter {last} from {a.name}
                 </Button>
               ) : null}
             </div>

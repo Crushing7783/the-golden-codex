@@ -1,4 +1,4 @@
-import { Moon, Zap } from "lucide-react";
+import { Anvil, Leaf, Moon, PawPrint, Skull, Sun, Wind, Zap, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { Element } from "@/lib/codex-data";
@@ -65,20 +65,49 @@ export function SampleTag({ children = "Sample" }: { children?: ReactNode }) {
   );
 }
 
+/** Class names are written out in full so the stylesheet can find them. */
+export const ELEMENT_STYLES: Record<Element, { icon: LucideIcon; text: string; tint: string }> = {
+  Electric: { icon: Zap, text: "text-electric", tint: "border-electric/35 bg-electric/10" },
+  Shadow: {
+    icon: Moon,
+    text: "text-shadow-element",
+    tint: "border-shadow-element/35 bg-shadow-element/10",
+  },
+  Beast: { icon: PawPrint, text: "text-beast", tint: "border-beast/35 bg-beast/10" },
+  Flora: { icon: Leaf, text: "text-flora", tint: "border-flora/35 bg-flora/10" },
+  Metal: { icon: Anvil, text: "text-metal", tint: "border-metal/35 bg-metal/10" },
+  Aero: { icon: Wind, text: "text-aero", tint: "border-aero/35 bg-aero/10" },
+  Light: {
+    icon: Sun,
+    text: "text-light-element",
+    tint: "border-light-element/35 bg-light-element/10",
+  },
+  Toxin: { icon: Skull, text: "text-toxin", tint: "border-toxin/35 bg-toxin/10" },
+};
+
 export function ElementTag({ element }: { element: Element }) {
-  const Icon = element === "Electric" ? Zap : Moon;
+  const { icon: Icon, text, tint } = ELEMENT_STYLES[element];
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-sm",
-        element === "Electric"
-          ? "border-electric/35 bg-electric/10 text-electric"
-          : "border-shadow-element/35 bg-shadow-element/10 text-shadow-element",
+        text,
+        tint,
       )}
     >
       <Icon aria-hidden="true" className="size-3.5" />
       {element}
     </span>
+  );
+}
+
+/** Stands where the author's own text will go. */
+export function Placeholder({ children }: { children: ReactNode }) {
+  return (
+    <div className="rounded-md border border-dashed border-input p-4">
+      <SampleTag>Placeholder</SampleTag>
+      <p className="mt-2 text-muted-foreground italic">{children}</p>
+    </div>
   );
 }
 

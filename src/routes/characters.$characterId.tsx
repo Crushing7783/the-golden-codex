@@ -26,7 +26,6 @@ function CharacterPage() {
   const { characterId } = Route.useParams();
   const character = findCharacter(characterId);
 
-  // Only Wukong's sheet is designed so far.
-  if (character?.id !== "wukong") return <ComingSoon title={character?.name ?? "Character"} />;
+  if (!character) return <ComingSoon title="Character" />;
   return <CharacterSheet character={character} />;
 }

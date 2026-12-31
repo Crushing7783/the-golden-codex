@@ -126,17 +126,15 @@ function ProgressionPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="The archive"
-        title="Character Progression"
-        aside={<RankBandsDialog />}
-      >
+      <PageHeader eyebrow="The archive" title="Character Progression" aside={<RankBandsDialog />}>
         <p className="flex flex-wrap items-center gap-2">
           Showing {point?.label}
           {point?.isSample ? <SampleTag /> : null}
         </p>
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          {previous ? `Change is since ${previous.label}.` : "This is the first point, so there is no change to show."}
+          {previous
+            ? `Change is since ${previous.label}.`
+            : "This is the first point, so there is no change to show."}
           {previous?.isSample ? <SampleTag>Compared with sample</SampleTag> : null}
         </p>
       </PageHeader>
@@ -233,7 +231,9 @@ function ProgressionPage() {
               >
                 <TableCell className="py-3">
                   <button type="button" className="text-left hover:text-primary">
-                    <span className="block font-display text-lg leading-tight">{character.name}</span>
+                    <span className="block font-display text-lg leading-tight">
+                      {character.name}
+                    </span>
                     <span className="block text-xs text-muted-foreground">{character.race}</span>
                   </button>
                 </TableCell>
@@ -260,9 +260,15 @@ function ProgressionPage() {
             ))}
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={COLUMNS.length} className="py-10 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={COLUMNS.length}
+                  className="py-10 text-center text-muted-foreground"
+                >
                   No character matches these filters.{" "}
-                  <Button variant="link" onClick={() => set({ race: "all", region: "all", who: "all" })}>
+                  <Button
+                    variant="link"
+                    onClick={() => set({ race: "all", region: "all", who: "all" })}
+                  >
                     Clear filters
                   </Button>
                 </TableCell>
@@ -281,7 +287,9 @@ function ProgressionPage() {
                 {opened.name}'s growth
               </DialogTitle>
               <DialogDescription>
-                {view === "arc" ? "Each point is the end of an arc." : "Points are marked arc.chapter."}
+                {view === "arc"
+                  ? "Each point is the end of an arc."
+                  : "Points are marked by chapter number."}
               </DialogDescription>
             </DialogHeader>
             <GrowthChart character={opened} points={points} />
