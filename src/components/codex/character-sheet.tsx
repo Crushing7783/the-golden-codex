@@ -21,6 +21,7 @@ import {
   type Character,
   type Stats,
 } from "@/lib/codex-data";
+import { raceByName } from "@/lib/lore";
 import { movesKnownBy } from "@/lib/moves";
 import { chapterLabel, isCarriedOver, isSample, rankFor, statsAt, totalOf } from "@/lib/stats";
 
@@ -32,6 +33,7 @@ export function CharacterSheet({ character }: { character: Character }) {
   const total = totalOf(stats);
   const relationships = relationshipsOf(character.id);
   const moves = movesKnownBy(character.id);
+  const race = raceByName(character.race);
 
   return (
     <div className="space-y-8">
@@ -77,7 +79,19 @@ export function CharacterSheet({ character }: { character: Character }) {
             ))}
           </ul>
           <dl className="plate divide-y">
-            <Fact label="Race">{character.race}</Fact>
+            <Fact label="Race">
+              {race ? (
+                <Link
+                  to="/races/$raceId"
+                  params={{ raceId: race.id }}
+                  className="underline decoration-primary/50 underline-offset-4 hover:text-primary"
+                >
+                  {race.name}
+                </Link>
+              ) : (
+                character.race
+              )}
+            </Fact>
             <Fact label="Age">{character.age ?? <NotSet />}</Fact>
             <Fact label="Location">{character.region}</Fact>
             <Fact label="Affinities">

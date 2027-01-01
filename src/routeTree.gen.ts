@@ -17,6 +17,10 @@ import { Route as ElementsIndexRouteImport } from './routes/elements.index'
 import { Route as ElementsElementIdRouteImport } from './routes/elements.$elementId'
 import { Route as MovesIndexRouteImport } from './routes/moves.index'
 import { Route as MovesMoveIdRouteImport } from './routes/moves.$moveId'
+import { Route as NationsIndexRouteImport } from './routes/nations.index'
+import { Route as NationsNationIdRouteImport } from './routes/nations.$nationId'
+import { Route as RacesIndexRouteImport } from './routes/races.index'
+import { Route as RacesRaceIdRouteImport } from './routes/races.$raceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +62,26 @@ const MovesMoveIdRoute = MovesMoveIdRouteImport.update({
   path: '/moves/$moveId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NationsIndexRoute = NationsIndexRouteImport.update({
+  id: '/nations/',
+  path: '/nations/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NationsNationIdRoute = NationsNationIdRouteImport.update({
+  id: '/nations/$nationId',
+  path: '/nations/$nationId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RacesIndexRoute = RacesIndexRouteImport.update({
+  id: '/races/',
+  path: '/races/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RacesRaceIdRoute = RacesRaceIdRouteImport.update({
+  id: '/races/$raceId',
+  path: '/races/$raceId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,8 +90,12 @@ export interface FileRoutesByFullPath {
   '/characters/$characterId': typeof CharactersCharacterIdRoute
   '/elements/$elementId': typeof ElementsElementIdRoute
   '/moves/$moveId': typeof MovesMoveIdRoute
+  '/nations/$nationId': typeof NationsNationIdRoute
+  '/races/$raceId': typeof RacesRaceIdRoute
   '/elements/': typeof ElementsIndexRoute
   '/moves/': typeof MovesIndexRoute
+  '/nations/': typeof NationsIndexRoute
+  '/races/': typeof RacesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -76,8 +104,12 @@ export interface FileRoutesByTo {
   '/characters/$characterId': typeof CharactersCharacterIdRoute
   '/elements/$elementId': typeof ElementsElementIdRoute
   '/moves/$moveId': typeof MovesMoveIdRoute
+  '/nations/$nationId': typeof NationsNationIdRoute
+  '/races/$raceId': typeof RacesRaceIdRoute
   '/elements': typeof ElementsIndexRoute
   '/moves': typeof MovesIndexRoute
+  '/nations': typeof NationsIndexRoute
+  '/races': typeof RacesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,8 +119,12 @@ export interface FileRoutesById {
   '/characters/$characterId': typeof CharactersCharacterIdRoute
   '/elements/$elementId': typeof ElementsElementIdRoute
   '/moves/$moveId': typeof MovesMoveIdRoute
+  '/nations/$nationId': typeof NationsNationIdRoute
+  '/races/$raceId': typeof RacesRaceIdRoute
   '/elements/': typeof ElementsIndexRoute
   '/moves/': typeof MovesIndexRoute
+  '/nations/': typeof NationsIndexRoute
+  '/races/': typeof RacesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,8 +135,12 @@ export interface FileRouteTypes {
     | '/characters/$characterId'
     | '/elements/$elementId'
     | '/moves/$moveId'
+    | '/nations/$nationId'
+    | '/races/$raceId'
     | '/elements/'
     | '/moves/'
+    | '/nations/'
+    | '/races/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -109,8 +149,12 @@ export interface FileRouteTypes {
     | '/characters/$characterId'
     | '/elements/$elementId'
     | '/moves/$moveId'
+    | '/nations/$nationId'
+    | '/races/$raceId'
     | '/elements'
     | '/moves'
+    | '/nations'
+    | '/races'
   id:
     | '__root__'
     | '/'
@@ -119,8 +163,12 @@ export interface FileRouteTypes {
     | '/characters/$characterId'
     | '/elements/$elementId'
     | '/moves/$moveId'
+    | '/nations/$nationId'
+    | '/races/$raceId'
     | '/elements/'
     | '/moves/'
+    | '/nations/'
+    | '/races/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -130,8 +178,12 @@ export interface RootRouteChildren {
   CharactersCharacterIdRoute: typeof CharactersCharacterIdRoute
   ElementsElementIdRoute: typeof ElementsElementIdRoute
   MovesMoveIdRoute: typeof MovesMoveIdRoute
+  NationsNationIdRoute: typeof NationsNationIdRoute
+  RacesRaceIdRoute: typeof RacesRaceIdRoute
   ElementsIndexRoute: typeof ElementsIndexRoute
   MovesIndexRoute: typeof MovesIndexRoute
+  NationsIndexRoute: typeof NationsIndexRoute
+  RacesIndexRoute: typeof RacesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +244,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovesMoveIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nations/': {
+      id: '/nations/'
+      path: '/nations'
+      fullPath: '/nations/'
+      preLoaderRoute: typeof NationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nations/$nationId': {
+      id: '/nations/$nationId'
+      path: '/nations/$nationId'
+      fullPath: '/nations/$nationId'
+      preLoaderRoute: typeof NationsNationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/races/': {
+      id: '/races/'
+      path: '/races'
+      fullPath: '/races/'
+      preLoaderRoute: typeof RacesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/races/$raceId': {
+      id: '/races/$raceId'
+      path: '/races/$raceId'
+      fullPath: '/races/$raceId'
+      preLoaderRoute: typeof RacesRaceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -202,8 +282,12 @@ const rootRouteChildren: RootRouteChildren = {
   CharactersCharacterIdRoute: CharactersCharacterIdRoute,
   ElementsElementIdRoute: ElementsElementIdRoute,
   MovesMoveIdRoute: MovesMoveIdRoute,
+  NationsNationIdRoute: NationsNationIdRoute,
+  RacesRaceIdRoute: RacesRaceIdRoute,
   ElementsIndexRoute: ElementsIndexRoute,
   MovesIndexRoute: MovesIndexRoute,
+  NationsIndexRoute: NationsIndexRoute,
+  RacesIndexRoute: RacesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

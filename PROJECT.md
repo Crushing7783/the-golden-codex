@@ -11,6 +11,8 @@ A private, offline-first world bible. Read this before changing anything.
 | `src/data/story.json` | Arcs and chapter ids in reading order |
 | `src/data/moves.json` | Movepool; `upgradeOf` links an upgrade to its base |
 | `src/data/elements.json` | Element matchups |
+| `src/data/races/*.md` | One file per race: header, then `## ` sections |
+| `src/data/nations/*.md` | One file per nation; `### Arc 1` blocks change with the arc selector |
 
 ## Rules
 
@@ -28,7 +30,7 @@ A private, offline-first world bible. Read this before changing anything.
 ## Not built yet
 
 - Saving and editing in the app, and running offline as a local app
-- Nations, places, races, resources, storyline, timeline, map, powerscaling
+- Places, resources, storyline, timeline, map, powerscaling
 - Showing upgraded moves separately from their base, so it is clear who knows which
 - A better name for the "Tech" move type
 

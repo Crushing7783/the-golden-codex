@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ARCS, CHARACTERS, ELEMENTS, MOVES, SECTIONS } from "@/lib/codex-data";
+import { NATIONS, RACES, linkFor } from "@/lib/lore";
 import { elementId, plain } from "@/lib/moves";
 import { STARTING_OUTLINE, arcName } from "@/lib/stats";
 import { chapterNumber, idAt, isSameChapter } from "@/lib/story";
@@ -71,6 +72,8 @@ function ArchiveSearch() {
     else if (section === "progression") void navigate({ to: "/progression" });
     else if (section === "elements") void navigate({ to: "/elements" });
     else if (section === "moves") void navigate({ to: "/moves" });
+    else if (section === "races") void navigate({ to: "/races" });
+    else if (section === "nations") void navigate({ to: "/nations" });
     else void navigate({ to: "/$section", params: { section } });
   };
 
@@ -153,6 +156,22 @@ function ArchiveSearch() {
             >
               {element}
               <span className="ml-auto text-muted-foreground">Element</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        <CommandGroup heading="Races and nations">
+          {[...RACES, ...NATIONS].map((entry) => (
+            <CommandItem
+              key={entry.id}
+              value={`${entry.name} ${entry.meta.group ?? entry.meta.also ?? ""}`}
+              onSelect={() => {
+                done();
+                const target = linkFor(entry.name);
+                if (target) void navigate(target);
+              }}
+            >
+              {entry.name}
+              <span className="ml-auto text-muted-foreground">{entry.meta.group ?? "Nation"}</span>
             </CommandItem>
           ))}
         </CommandGroup>

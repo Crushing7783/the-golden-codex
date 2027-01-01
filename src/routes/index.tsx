@@ -28,7 +28,14 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const BUILT = new Set<string>(["characters", "progression", "elements", "moves"]);
+const BUILT = new Set<string>([
+  "characters",
+  "progression",
+  "elements",
+  "moves",
+  "races",
+  "nations",
+]);
 
 /** Made up: the design preview keeps no edit history. */
 const RECENT = [
