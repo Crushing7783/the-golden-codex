@@ -74,6 +74,7 @@ function ArchiveSearch() {
     else if (section === "moves") void navigate({ to: "/moves" });
     else if (section === "races") void navigate({ to: "/races" });
     else if (section === "nations") void navigate({ to: "/nations" });
+    else if (section === "timeline") void navigate({ to: "/timeline" });
     else void navigate({ to: "/$section", params: { section } });
   };
 

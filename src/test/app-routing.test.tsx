@@ -22,6 +22,7 @@ describe("Elements and Moves routing", () => {
     ["/elements/toxin", "/elements/$elementId"],
     ["/moves", "/moves/"],
     ["/moves/spider-web", "/moves/$moveId"],
+    ["/timeline", "/timeline"],
   ])("opens %s on its own page", (path, routeId) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

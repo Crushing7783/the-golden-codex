@@ -21,5 +21,6 @@ export const SectionLink = forwardRef<HTMLAnchorElement, Props>(function Section
   if (slug === "moves") return <Link ref={ref} {...rest} to="/moves" />;
   if (slug === "races") return <Link ref={ref} {...rest} to="/races" />;
   if (slug === "nations") return <Link ref={ref} {...rest} to="/nations" />;
+  if (slug === "timeline") return <Link ref={ref} {...rest} to="/timeline" />;
   return <Link ref={ref} {...rest} to="/$section" params={{ section: slug }} />;
 });

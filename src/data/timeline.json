@@ -1,0 +1,26 @@
+[
+  {
+    "id": "descent-from-the-void",
+    "title": "The Descent from the Void",
+    "arc": 1,
+    "chapter": null,
+    "status": "draft",
+    "thk": {"era": "yu", "year": 1314},
+    "aw": 140,
+    "order": 10,
+    "place": "THK",
+    "characters": ["Wukong", "Faye Yu", "Ar Zi", "Tai Sui"]
+  },
+  {
+    "id": "kaminari-disturbance",
+    "title": "The Kaminari Disturbance",
+    "arc": 1,
+    "chapter": null,
+    "status": "draft",
+    "thk": {"era": "yu", "year": 1334},
+    "aw": 142,
+    "order": 20,
+    "place": "Kaminari",
+    "characters": ["Wukong", "Ar Zi", "Tai Sui", "Mei Lin"]
+  }
+]

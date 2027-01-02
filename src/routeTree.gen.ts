@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectionRouteImport } from './routes/$section'
 import { Route as ProgressionRouteImport } from './routes/progression'
+import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as CharactersCharacterIdRouteImport } from './routes/characters.$characterId'
 import { Route as ElementsIndexRouteImport } from './routes/elements.index'
 import { Route as ElementsElementIdRouteImport } from './routes/elements.$elementId'
@@ -35,6 +36,11 @@ const SectionRoute = SectionRouteImport.update({
 const ProgressionRoute = ProgressionRouteImport.update({
   id: '/progression',
   path: '/progression',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimelineRoute = TimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CharactersCharacterIdRoute = CharactersCharacterIdRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
   '/progression': typeof ProgressionRoute
+  '/timeline': typeof TimelineRoute
   '/characters/$characterId': typeof CharactersCharacterIdRoute
   '/elements/$elementId': typeof ElementsElementIdRoute
   '/moves/$moveId': typeof MovesMoveIdRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
   '/progression': typeof ProgressionRoute
+  '/timeline': typeof TimelineRoute
   '/characters/$characterId': typeof CharactersCharacterIdRoute
   '/elements/$elementId': typeof ElementsElementIdRoute
   '/moves/$moveId': typeof MovesMoveIdRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
   '/progression': typeof ProgressionRoute
+  '/timeline': typeof TimelineRoute
   '/characters/$characterId': typeof CharactersCharacterIdRoute
   '/elements/$elementId': typeof ElementsElementIdRoute
   '/moves/$moveId': typeof MovesMoveIdRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$section'
     | '/progression'
+    | '/timeline'
     | '/characters/$characterId'
     | '/elements/$elementId'
     | '/moves/$moveId'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$section'
     | '/progression'
+    | '/timeline'
     | '/characters/$characterId'
     | '/elements/$elementId'
     | '/moves/$moveId'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$section'
     | '/progression'
+    | '/timeline'
     | '/characters/$characterId'
     | '/elements/$elementId'
     | '/moves/$moveId'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SectionRoute: typeof SectionRoute
   ProgressionRoute: typeof ProgressionRoute
+  TimelineRoute: typeof TimelineRoute
   CharactersCharacterIdRoute: typeof CharactersCharacterIdRoute
   ElementsElementIdRoute: typeof ElementsElementIdRoute
   MovesMoveIdRoute: typeof MovesMoveIdRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/progression'
       fullPath: '/progression'
       preLoaderRoute: typeof ProgressionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timeline': {
+      id: '/timeline'
+      path: '/timeline'
+      fullPath: '/timeline'
+      preLoaderRoute: typeof TimelineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/characters/$characterId': {
@@ -279,6 +299,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SectionRoute: SectionRoute,
   ProgressionRoute: ProgressionRoute,
+  TimelineRoute: TimelineRoute,
   CharactersCharacterIdRoute: CharactersCharacterIdRoute,
   ElementsElementIdRoute: ElementsElementIdRoute,
   MovesMoveIdRoute: MovesMoveIdRoute,

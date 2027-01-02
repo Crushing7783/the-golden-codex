@@ -35,6 +35,7 @@ const BUILT = new Set<string>([
   "moves",
   "races",
   "nations",
+  "timeline",
 ]);
 
 /** Made up: the design preview keeps no edit history. */
